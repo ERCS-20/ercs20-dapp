@@ -4,7 +4,7 @@
 export function HeroVisual() {
   return (
     <div
-      className="pointer-events-none absolute left-1/2 top-[18%] -z-0 h-[min(52vw,28rem)] w-[min(92vw,44rem)] -translate-x-1/2 opacity-[0.22] dark:opacity-[0.28] sm:top-[20%]"
+      className="pointer-events-none absolute left-1/2 top-[18%] -z-0 h-[min(52vw,28rem)] w-[min(92vw,44rem)] -translate-x-1/2 opacity-[0.22] xl:h-[min(32vw,22rem)] xl:w-[min(72vw,64rem)] dark:opacity-[0.28] sm:top-[20%]"
       aria-hidden
     >
       <svg

@@ -217,17 +217,44 @@ export const en = {
     ledgerBizSubOrderFee: "Order fee",
   },
   home: {
-    heroBadge: "ERCS-20",
-    heroTitle: "Sovereign liquidity for equity-style tokens.",
-    heroSubtitle: "ERCS-20 mints its full supply into a built-in AMM, prices against a native quote asset, and routes trading fees back to the issuer—without approval traps for buyers and sellers.",
-    learnMore: "Learn more",
-    protocolEyebrow: "Protocol",
-    protocolTitle: "How ERCS-20 works",
-    ctaSwap: "Swap",
-    ctaErcs20: "Deploy",
-    heroFeatureAmm: "Sport",
-    heroFeatureTrade: "Futures",
-    heroFeatureFees: "Pools",
+    heroBadge: "Orbix",
+    heroTitle: "No free tokens. Liquidity is revenue.",
+    heroSubtitle:
+      "The full supply stays in the contract. Everyone, including the team, pays the quote asset to take tokens out. Swap fees can return to the issuer.",
+    ctaPerps: "Perps",
+    ctaDeploy: "Deploy",
+    productsEyebrow: "Products",
+    productsTitle: "Start here",
+    spotTitle: "Spot",
+    spotBody: "Order book markets for token pairs.",
+    perpsBody: "Isolated-margin markets.",
+    swapTitle: "Swap",
+    swapBody: "Buy and sell through the built-in AMM.",
+    deployTitle: "Deploy",
+    deployBody: "Launch a token whose liquidity is held by the contract.",
+    poolsBody: "Stake and earn mining rewards.",
+    mechanismEyebrow: "Protocol",
+    mechanismTitle: "Liquidity sovereignty",
+    mechPaidTitle: "Paid in, not granted",
+    mechPaidBody:
+      "Anyone, including the team, deposits the quote asset to take tokens out. What circulates was paid for.",
+    mechCustodyTitle: "Supply stays in the contract",
+    mechCustodyBody:
+      "The full supply is minted to the contract. There is no liquidity position to pull out, so the price follows the pool.",
+    mechPullTitle: "The issuer cannot pull liquidity",
+    mechPullBody:
+      "Liquidity stays in the contract. The issuer cannot remove it, so the token does not go to zero because the pool was drained.",
+    mechTradeTitle: "Trade without an approval",
+    mechTradeBody:
+      "Buy by depositing the quote asset. Sell by sending tokens into the contract. The path does not rely on a spender allowance.",
+    mechFeesTitle: "Liquidity is revenue",
+    mechFeesBody:
+      "Swaps follow the constant-product curve. About 0.2% of each trade can be withdrawn to the issuer. More trading, more of that income.",
+    mechGrowTitle: "Grow without minting more",
+    mechGrowBody:
+      "Further funding can presell rights to future swap fees. Existing holders are not diluted by a new mint.",
+    riskNote:
+      "Experimental software. Smart-contract and market risk both apply. Read the rules before you trade.",
   },
   swap: {
     title: "Swap",
