@@ -16,6 +16,7 @@ import {
 
 import { Ercs20TokenSelectSheet } from "@/components/swap/ercs20-token-select-sheet";
 import { SwapSettingsSheet } from "@/components/swap/swap-settings-sheet";
+import { SwapTokenFacts } from "@/components/swap/swap-token-facts";
 import { PageShell } from "@/components/layout/page-shell";
 import { SizePctControls } from "@/components/trading/size-pct-controls";
 import { Button } from "@/components/ui/button";
@@ -28,9 +29,7 @@ import {
   isSwapEnvConfigured,
 } from "@/lib/config/swap-target";
 import { minOutAfterSlippage, swapDeadlineTimestamp } from "@/lib/swap/min-out";
-import { quotePerTokenFromReserves } from "@/lib/swap/pool-price";
 import { getTokenIconSrc } from "@/lib/tokens/icon-path";
-import { formatSubscriptPrice } from "@/lib/utils/price";
 import { findErcs20ListMetaByAddress } from "@/lib/tokens/ercs20-search";
 import type { Ercs20TokenMeta } from "@/lib/tokens/ercs20-types";
 import { cn } from "@/lib/utils";
@@ -43,7 +42,7 @@ const DISCONNECTED = "--";
 const NATIVE_DECIMALS = 18;
 
 const swapPageShellClass =
-  "flex justify-center px-3 pt-8 pb-12 sm:px-4 sm:pt-10 lg:px-4 lg:pt-14 lg:pb-16";
+  "swap-page-shell relative isolate flex min-h-full w-full flex-1 justify-center px-3 sm:px-4 lg:px-6";
 
 function trimDecimalInput(s: string): string {
   if (!s.includes(".")) return s;
@@ -99,7 +98,7 @@ function AmountRow({
   return (
     <div
       className={cn(
-        "bg-muted/50 border-border/60 space-y-1.5 rounded-2xl border p-3.5 sm:p-4",
+        "bg-muted/25 border-border/60 space-y-1.5 rounded-2xl border p-3.5 sm:p-4",
         className
       )}
     >
@@ -299,31 +298,6 @@ export function SwapCard() {
   const outputAmountStr =
     expectedOut != null ? formatUnits(expectedOut, outputDecimals) : "";
 
-  const reservesQueryEnabled = !!token && targetChainId != null && configured;
-
-  const { data: reserves } = useReadContract({
-    address: token,
-    abi: ercs20TokenAbi,
-    functionName: "getReserves",
-    chainId: targetChainId ?? undefined,
-    query: { enabled: reservesQueryEnabled },
-  });
-
-  /** Mid price from pool reserves (1 TOKEN = X quote), excludes the 0.2% swap fee. */
-  const currentPriceLabel = useMemo(() => {
-    if (!reserves || !Array.isArray(reserves)) return null;
-    const tokenReserve = reserves[0] as bigint;
-    const quoteReserve = reserves[1] as bigint;
-    const price = quotePerTokenFromReserves(
-      tokenReserve,
-      quoteReserve,
-      tokenDecimals,
-      NATIVE_DECIMALS
-    );
-    if (price == null) return null;
-    return `${formatSubscriptPrice(price, 8)} ${t("swap.native")}`;
-  }, [reserves, tokenDecimals, t]);
-
   const {
     writeContract,
     data: txHash,
@@ -442,7 +416,7 @@ export function SwapCard() {
   if (!configured) {
     return (
       <PageShell className={swapPageShellClass}>
-        <section className="mx-auto w-full max-w-[480px]" aria-labelledby="swap-title">
+        <section className="relative z-10 mx-auto w-full max-w-[480px]" aria-labelledby="swap-title">
           <p className="text-muted-foreground text-center text-sm" id="swap-title">
             {t("swap.envNotConfigured")}
           </p>
@@ -455,7 +429,7 @@ export function SwapCard() {
 
   return (
     <PageShell className={swapPageShellClass}>
-      <section className="mx-auto w-full max-w-[480px]" aria-labelledby="swap-title">
+      <section className="relative z-10 mx-auto w-full max-w-[480px] lg:max-w-none lg:w-fit" aria-labelledby="swap-title">
       {factory && targetChainId != null ? (
         <Ercs20TokenSelectSheet
           open={tokenSheetOpen}
@@ -482,20 +456,25 @@ export function SwapCard() {
         }}
       />
 
-      <div className="rounded-[28px] bg-muted/50 p-1 shadow-lg ring-1 ring-border/60">
-        <div className="rounded-[24px] bg-card p-5 sm:p-6">
+      <div className="swap-panel overflow-hidden rounded-[28px] border lg:grid lg:grid-cols-[17.5rem_30rem]">
+        <SwapTokenFacts
+          token={token}
+          tokenSymbol={displaySymbol}
+          quoteSymbol={t("swap.native")}
+        />
+        <div className="p-5 sm:p-6">
           <div className="mb-2 flex items-center justify-between gap-2 sm:mb-3">
             <h1
               id="swap-title"
-              className="text-primary text-lg font-semibold tracking-tight sm:text-xl"
+              className="text-foreground text-lg font-semibold tracking-tight sm:text-xl"
             >
               {t("swap.title")}
             </h1>
             <Button
               type="button"
-              variant="default"
+              variant="outline"
               size="icon-sm"
-              className="shrink-0 rounded-full shadow-md"
+              className="shrink-0 rounded-full"
               aria-label={t("swap.settings")}
               onClick={() => {
                 setSettingsMountKey((k) => k + 1);
@@ -523,9 +502,7 @@ export function SwapCard() {
                 }
                 setAmountIn(x);
               }}
-              amountPlaceholder={
-                isConnected ? t("swap.enterAmount") : DISCONNECTED
-              }
+              amountPlaceholder={t("swap.enterAmount")}
               tokenButton={buyMode ? nativeTokenButton : ercs20TokenButton}
               footer={
                 <SizePctControls
@@ -568,19 +545,17 @@ export function SwapCard() {
               balanceLabel={buyMode ? tokenBalLabel : nativeBalLabel}
               amount={outputAmountStr}
               amountReadOnly
-              amountPlaceholder={
-                isConnected ? t("swap.outputEstimate") : DISCONNECTED
-              }
+              amountPlaceholder={isConnected ? t("swap.outputEstimate") : t("swap.enterAmount")}
               tokenButton={buyMode ? ercs20TokenButton : nativeTokenButton}
             />
           </div>
 
           <dl className="text-muted-foreground mt-3 space-y-2 px-1 text-xs sm:mt-4 sm:text-sm">
             <div className="flex justify-between gap-4">
-              <dt>{t("swap.currentPrice")}</dt>
-              <dd className="max-w-[min(100%,18rem)] text-right font-medium break-words tabular-nums sm:max-w-[22rem]">
-                {token && currentPriceLabel != null
-                  ? `${currentPriceLabel} / ${displaySymbol}`
+              <dt>{t("swap.minReceived")}</dt>
+              <dd className="text-foreground max-w-[min(100%,18rem)] text-right font-medium break-words tabular-nums">
+                {expectedOut != null
+                  ? formatUnits(minOutAfterSlippage(expectedOut, slippageBps), outputDecimals)
                   : DISCONNECTED}
               </dd>
             </div>
@@ -620,7 +595,9 @@ export function SwapCard() {
                     ? t("swap.pickToken")
                     : parsedAmountIn === undefined
                       ? t("swap.invalidAmount")
-                      : t("swap.swapAction")}
+                      : buyMode
+                        ? t("swap.buy")
+                        : t("swap.sell")}
           </Button>
         </div>
       </div>

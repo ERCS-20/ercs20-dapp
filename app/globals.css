@@ -181,6 +181,47 @@
       linear-gradient(90deg, oklch(1 0 0 / 0.04) 1px, transparent 1px);
   }
 
+  .swap-page-glow {
+    background: radial-gradient(
+      ellipse 68% 52% at 50% 40%,
+      color-mix(in oklch, var(--primary) 14%, transparent),
+      transparent 72%
+    );
+  }
+
+  .dark .swap-page-glow {
+    background: radial-gradient(
+      ellipse 68% 52% at 50% 40%,
+      color-mix(in oklch, var(--primary) 20%, transparent),
+      transparent 70%
+    );
+  }
+
+  .swap-page-shell {
+    align-items: flex-start;
+    padding-top: clamp(5rem, 10vh, 8rem);
+    padding-bottom: 3rem;
+  }
+
+  .swap-panel {
+    border-color: color-mix(in oklch, var(--border) 75%, transparent);
+    background: color-mix(in oklch, var(--card) 88%, transparent);
+    box-shadow:
+      0 0 0 1px color-mix(in oklch, var(--primary) 10%, transparent),
+      0 24px 70px -36px color-mix(in oklch, var(--foreground) 18%, transparent);
+    backdrop-filter: blur(16px);
+  }
+
+  .dark .swap-panel {
+    border-color: color-mix(in oklch, white 12%, transparent);
+    background: color-mix(in oklch, var(--card) 62%, transparent);
+    box-shadow:
+      0 0 0 1px color-mix(in oklch, var(--primary) 34%, transparent),
+      0 0 72px -16px color-mix(in oklch, var(--primary) 30%, transparent),
+      0 36px 90px -32px oklch(0 0 0 / 0.72);
+    backdrop-filter: blur(22px);
+  }
+
   .page-grain {
     pointer-events: none;
     opacity: 0.045;

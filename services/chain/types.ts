@@ -15,8 +15,16 @@ export type Ercs20Rsp = {
   symbol: string;
   decimals: number;
   totalSupply: string;
-  /** USDC seed / opening price in 18-decimal base units. */
+  /** USDC seed in 18-decimal base units. Issue price = seed / total supply. */
   usdcSeedAmount: ApiBigInt;
+  /** Unix ms. Absent until the list API adds the column. */
+  createdAt?: number | string;
+  /** Unix ms. Absent until the list API adds the column. */
+  updatedAt?: number | string;
+  /** Absent until the list API reports whether a spot market is open. */
+  spotEnabled?: boolean | null;
+  /** Absent until the list API reports whether a perps market is open. */
+  perpsEnabled?: boolean | null;
 };
 
 export type Ercs20PaginationReq = PaginationCondition<Ercs20Req>;
