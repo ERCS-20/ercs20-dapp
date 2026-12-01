@@ -1,4 +1,4 @@
-import type { Ercs20Req } from "@/services/chain/types";
+import type { Ercs20Req } from "@/services/swap/types";
 
 export function buildErcs20SearchCondition(query: string): Ercs20Req | undefined {
   const q = query.trim();

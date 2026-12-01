@@ -1,7 +1,7 @@
 import { isNativeUsdcDepositAddress } from "@/lib/contracts/global-spot-vault";
 import { createNativeUsdcToken } from "@/lib/profile/native-usdc-token";
 import { findObxQuickPickToken } from "@/lib/profile/quick-pick-tokens";
-import type { Ercs20Rsp } from "@/services/chain/types";
+import type { Ercs20Rsp } from "@/services/swap/types";
 
 export function resolveInitialProfileToken(
   tokens: Ercs20Rsp[],

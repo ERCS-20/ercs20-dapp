@@ -24,7 +24,9 @@ import {
 import { ercs20FactoryAbi } from "@/lib/contracts/abis";
 import { getErcs20CreateFromReceipt } from "@/lib/contracts/ercs20-factory";
 import { ProfileRoutes } from "@/lib/profile/routes";
+import { buyAmountOut } from "@/lib/swap/amount-out";
 import { cn } from "@/lib/utils";
+import { formatBalance } from "@/lib/utils/format/balance";
 import { useI18n } from "@/providers/i18n-provider";
 
 const DECIMALS = 18;
@@ -56,7 +58,16 @@ function trimDecimalZeros(s: string): string {
   return t === "" ? "0" : t;
 }
 
-/** Parsed as `parseUnits(s, 18)`; `undefined` if empty, invalid, or zero. */
+/** Parsed as `parseUnits(s, 18)`; `undefined` if empty or invalid. Zero is allowed. */
+function parseNonNegativeDecimal18(s: string): bigint | undefined {
+  const trimmed = s.trim();
+  if (!trimmed) return undefined;
+  try {
+    return parseUnits(trimmed, DECIMALS);
+  } catch {
+    return undefined;
+  }
+}
 function parsePositiveDecimal18(s: string): bigint | undefined {
   const trimmed = s.trim();
   if (!trimmed) return undefined;
@@ -68,7 +79,7 @@ function parsePositiveDecimal18(s: string): bigint | undefined {
   }
 }
 
-type DeployFieldError = "wallet" | "name" | "symbol" | "supply" | "seed";
+type DeployFieldError = "wallet" | "name" | "symbol" | "supply" | "seed" | "buy";
 
 type DeployResult =
   | {
@@ -133,6 +144,7 @@ export function ProfileDeployErcs20View() {
   const [symbolStr, setSymbolStr] = useState("");
   const [supplyStr, setSupplyStr] = useState("");
   const [seedStr, setSeedStr] = useState("");
+  const [buyStr, setBuyStr] = useState("0");
   const [deployErrors, setDeployErrors] = useState<DeployFieldError[]>([]);
   const [deployResult, setDeployResult] = useState<DeployResult | null>(null);
   const handledSuccessTxRef = useRef<`0x${string}` | null>(null);
@@ -142,12 +154,18 @@ export function ProfileDeployErcs20View() {
     [supplyStr]
   );
   const parsedSeed = useMemo(() => parsePositiveDecimal18(seedStr), [seedStr]);
+  const parsedBuy = useMemo(() => parseNonNegativeDecimal18(buyStr), [buyStr]);
 
   const priceDisplay = useMemo(() => {
     if (parsedSupply == null || parsedSeed == null) return null;
     const scaled = (parsedSeed * PRICE_QUOTIENT_SCALE) / parsedSupply;
     return trimDecimalZeros(formatUnits(scaled, 36));
   }, [parsedSupply, parsedSeed]);
+
+  const expectedBuy = useMemo(() => {
+    if (parsedBuy == null || parsedSupply == null || parsedSeed == null) return null;
+    return buyAmountOut(parsedBuy, parsedSupply, parsedSeed);
+  }, [parsedBuy, parsedSupply, parsedSeed]);
 
   const {
     writeContract,
@@ -192,6 +210,7 @@ export function ProfileDeployErcs20View() {
     setSymbolStr("");
     setSupplyStr("");
     setSeedStr("");
+    setBuyStr("0");
     setDeployErrors([]);
     resetWrite();
   }, [isSuccess, receipt, txHash, factory, resetWrite]);
@@ -209,6 +228,7 @@ export function ProfileDeployErcs20View() {
       targetChainId == null ||
       parsedSupply == null ||
       parsedSeed == null ||
+      parsedBuy == null ||
       address == null
     ) {
       return;
@@ -222,6 +242,7 @@ export function ProfileDeployErcs20View() {
       abi: ercs20FactoryAbi,
       functionName: "create",
       args: [nm, sym, parsedSupply, parsedSeed, address],
+      value: parsedBuy,
       chainId: targetChainId,
     });
   }, [
@@ -229,6 +250,7 @@ export function ProfileDeployErcs20View() {
     targetChainId,
     parsedSupply,
     parsedSeed,
+    parsedBuy,
     address,
     nameStr,
     symbolStr,
@@ -243,6 +265,7 @@ export function ProfileDeployErcs20View() {
     if (!symbolStr.trim()) next.push("symbol");
     if (parsedSupply == null) next.push("supply");
     if (parsedSeed == null) next.push("seed");
+    if (parsedBuy == null) next.push("buy");
     if (!isConnected || address == null) next.push("wallet");
 
     if (next.length > 0) {
@@ -267,6 +290,7 @@ export function ProfileDeployErcs20View() {
     symbolStr,
     parsedSupply,
     parsedSeed,
+    parsedBuy,
     handleCreate,
   ]);
 
@@ -518,6 +542,41 @@ export function ProfileDeployErcs20View() {
                   aria-live="polite"
                 />
               </div>
+            </div>
+
+            <div className="mt-4 space-y-1.5">
+              <Label htmlFor="fc-buy" className="text-muted-foreground text-xs sm:text-sm">
+                {t("ercs20.buyAmount")}
+              </Label>
+              <Input
+                id="fc-buy"
+                inputMode="decimal"
+                value={buyStr}
+                aria-invalid={deployErrors.includes("buy")}
+                aria-describedby="fc-buy-hint"
+                onChange={(e) => {
+                  setBuyStr(sanitizeDecimal18(e.target.value));
+                  setDeployErrors((prev) => prev.filter((err) => err !== "buy"));
+                }}
+                className={cn(
+                  "h-11 rounded-xl",
+                  deployErrors.includes("buy") && "border-destructive"
+                )}
+              />
+              <div className="text-muted-foreground flex justify-between gap-4 text-xs">
+                <span>{t("ercs20.expectedOut")}</span>
+                <span className="text-foreground text-right font-medium tabular-nums">
+                  {expectedBuy == null
+                    ? "—"
+                    : `${formatBalance(expectedBuy, DECIMALS)}${symbolStr.trim() ? ` ${symbolStr.trim()}` : ""}`}
+                </span>
+              </div>
+              <p id="fc-buy-hint" className="text-muted-foreground text-xs leading-snug">
+                {t("ercs20.buyAmountHint")}
+              </p>
+              {deployErrors.includes("buy") ? (
+                <InlineFieldError>{t("ercs20.toastNeedBuyDesc")}</InlineFieldError>
+              ) : null}
             </div>
 
             <div className="mt-4">

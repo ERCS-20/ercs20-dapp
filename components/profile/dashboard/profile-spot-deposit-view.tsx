@@ -41,8 +41,8 @@ import {
 import { resolveInitialProfileToken } from "@/lib/profile/resolve-initial-token";
 import { getTokenIconSrc } from "@/lib/tokens/icon-path";
 import { formatBalance, formatGroupedDecimal } from "@/lib/utils/format/balance";
-import { useErcs20Pagination } from "@/services/chain/hooks";
-import type { Ercs20Rsp } from "@/services/chain/types";
+import { useErcs20Pagination } from "@/services/swap/hooks";
+import type { Ercs20Rsp } from "@/services/swap/types";
 import { useUserBalance } from "@/services/spot/accounts/hooks";
 import { resolveSpotBalanceTokenAddress } from "@/lib/tokens/spot-balance-token";
 import { cn } from "@/lib/utils";

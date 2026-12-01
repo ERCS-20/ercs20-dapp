@@ -1,6 +1,6 @@
 import { zeroAddress } from "viem";
 
-import type { Ercs20Rsp } from "@/services/chain/types";
+import type { Ercs20Rsp } from "@/services/swap/types";
 
 /** Native USDC placeholder — zero address, no ERC-20 contract. */
 export function createNativeUsdcToken(): Ercs20Rsp {

@@ -1,6 +1,6 @@
 import { getDefaultErcs20TokenAddress } from "@/lib/config/swap-target";
 import { createNativeUsdcToken } from "@/lib/profile/native-usdc-token";
-import type { Ercs20Rsp } from "@/services/chain/types";
+import type { Ercs20Rsp } from "@/services/swap/types";
 
 /** OBX from pagination list, env default address, or minimal stub. */
 export function findObxQuickPickToken(tokens: Ercs20Rsp[]): Ercs20Rsp | undefined {

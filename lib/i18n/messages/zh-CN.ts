@@ -305,6 +305,9 @@ export const zhCN = {
     totalSupply: "总供应量",
     seedQuote: "初始报价储备（种子）",
     ownerAddress: "所有者地址",
+    buyAmount: "买入金额（USDC）",
+    buyAmountHint: "买入的代币会转到所有者地址。填 0 则只部署、不买入。",
+    expectedOut: "预计获得",
     ownerConnectWallet: "请连接钱包",
     submit: "部署",
     toastNeedWallet: "需要连接钱包",
@@ -319,6 +322,7 @@ export const zhCN = {
     toastNeedSupplyDesc: "请输入有效数量（18 位小数，且大于零）。",
     toastNeedSeed: "请填写初始报价",
     toastNeedSeedDesc: "请输入有效初始报价（18 位小数，且大于零）。",
+    toastNeedBuyDesc: "请输入买入金额（18 位小数，可为 0）。",
     deploySuccessTitle: "部署成功",
     deploySuccessSubtitle:
       "您的 ERCS-20 已在链上生效。请保存下方合约地址，便于上架与兑换。",

@@ -318,6 +318,9 @@ export const en = {
     totalSupply: "Total supply",
     seedQuote: "Initial quote reserve (seed)",
     ownerAddress: "Owner address",
+    buyAmount: "Buy amount (USDC)",
+    buyAmountHint: "Tokens bought with this amount are sent to the Owner address. Enter 0 to deploy without buying.",
+    expectedOut: "Estimated receive",
     ownerConnectWallet: "Connect wallet",
     submit: "Deploy",
     toastNeedWallet: "Wallet required",
@@ -332,6 +335,7 @@ export const en = {
     toastNeedSupplyDesc: "Enter a valid amount (18 decimals, greater than zero).",
     toastNeedSeed: "Initial quote required",
     toastNeedSeedDesc: "Enter a valid initial quote (18 decimals, greater than zero).",
+    toastNeedBuyDesc: "Enter a buy amount of 0 or more (18 decimals).",
     deploySuccessTitle: "Deployed successfully",
     deploySuccessSubtitle:
       "Your ERCS-20 is live on-chain. Keep this contract address for listings and swaps.",

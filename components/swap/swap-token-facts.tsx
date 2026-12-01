@@ -5,22 +5,20 @@ import Image from "next/image";
 import Link from "next/link";
 import { CopyIcon } from "lucide-react";
 import { toast } from "sonner";
-import { useReadContract } from "wagmi";
+import { formatUnits } from "viem";
 
 import { Button } from "@/components/ui/button";
 
-import { ercs20TokenAbi } from "@/lib/contracts/abis";
-import { getSwapTargetChainId } from "@/lib/config/swap-target";
 import { pairPathFromSymbols } from "@/lib/market/pair";
 import { quotePerTokenFromReserves } from "@/lib/swap/pool-price";
 import { getTokenIconSrc } from "@/lib/tokens/icon-path";
-import { parseApiBigInt } from "@/lib/utils/coerce-bigint";
+import { parseApiBigInt, type ApiBigInt } from "@/lib/utils/coerce-bigint";
 import { formatBalance } from "@/lib/utils/format/balance";
-import { formatSubscriptPrice } from "@/lib/utils/price";
+import { formatPercentChange, formatSubscriptPrice } from "@/lib/utils/price";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/providers/i18n-provider";
-import { useErcs20Pagination } from "@/services/chain/hooks";
-import type { Ercs20Rsp } from "@/services/chain/types";
+import { useErcs20Meta } from "@/services/swap/hooks";
+import type { Ercs20Rsp } from "@/services/swap/types";
 
 const EMPTY = "—";
 const QUOTE_DECIMALS = 18;
@@ -32,6 +30,20 @@ function issuePriceLabel(row: Ercs20Rsp, quoteSymbol: string): string {
   const price = quotePerTokenFromReserves(supply, seed, row.decimals, QUOTE_DECIMALS);
   if (price == null) return EMPTY;
   return `${formatSubscriptPrice(price, 8)} ${quoteSymbol}`;
+}
+
+function prevClosePrice(prevClose: ApiBigInt | null | undefined, tokenDecimals: number): number | null {
+  const raw = parseApiBigInt(prevClose);
+  if (raw == null || raw <= BigInt(0)) return null;
+  const scale = tokenDecimals - QUOTE_DECIMALS;
+  const adjusted = scale >= 0 ? raw * 10n ** BigInt(scale) : raw / 10n ** BigInt(-scale);
+  const price = Number(formatUnits(adjusted, QUOTE_DECIMALS));
+  return Number.isFinite(price) && price > 0 ? price : null;
+}
+
+function todayChangeLabel(current: number | null, prev: number | null): string {
+  if (current == null || prev == null) return EMPTY;
+  return formatPercentChange(((current - prev) / prev) * 100);
 }
 
 function marketText(
@@ -55,7 +67,7 @@ function StatCell({
 }) {
   const muted = value === EMPTY;
   const valueClass = cn(
-    "mt-1.5 truncate text-sm font-medium tabular-nums",
+    "mt-1.5 truncate text-xs font-medium tabular-nums",
     muted ? "text-muted-foreground" : (tone ?? "text-foreground"),
     href && "cursor-pointer underline decoration-current underline-offset-2"
   );
@@ -77,7 +89,7 @@ function MetaRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline justify-between gap-4 px-3.5 py-2.5">
       <dt className="text-muted-foreground text-xs">{label}</dt>
-      <dd className="text-foreground min-w-0 text-right text-sm font-medium break-all tabular-nums">
+      <dd className="text-foreground min-w-0 text-right text-xs break-all tabular-nums">
         {value}
       </dd>
     </div>
@@ -94,57 +106,34 @@ export function SwapTokenFacts({
   quoteSymbol: string;
 }) {
   const { t } = useI18n();
-  const targetChainId = getSwapTargetChainId();
-  const req = useMemo(
-    () => ({
-      currentPage: 1,
-      pageSize: 1,
-      condition: token ? { contractAddress: token } : undefined,
-    }),
-    [token]
-  );
-  const { data } = useErcs20Pagination(req, {
+  const { data: row } = useErcs20Meta(token, {
     enabled: Boolean(token),
     notifyError: false,
   });
-
-  const row = useMemo(() => {
-    if (!token) return undefined;
-    const want = token.toLowerCase();
-    return data?.pageItems?.find((item) => item.contract.toLowerCase() === want);
-  }, [data, token]);
 
   const symbol = row?.symbol || tokenSymbol;
   const contract = row?.contract || token;
   const tokenDecimals = row?.decimals ?? 18;
 
-  const { data: reserves } = useReadContract({
-    address: token,
-    abi: ercs20TokenAbi,
-    functionName: "getReserves",
-    chainId: targetChainId ?? undefined,
-    query: { enabled: Boolean(token) && targetChainId != null },
-  });
-
   const reservePair = useMemo(() => {
-    if (!reserves || !Array.isArray(reserves)) return null;
-    const tokenReserve = reserves[0];
-    const quoteReserve = reserves[1];
-    if (typeof tokenReserve !== "bigint" || typeof quoteReserve !== "bigint") return null;
+    const tokenReserve = parseApiBigInt(row?.tokenReserve);
+    const quoteReserve = parseApiBigInt(row?.usdcReserve);
+    if (tokenReserve == null || quoteReserve == null) return null;
     return [tokenReserve, quoteReserve] as const;
-  }, [reserves]);
+  }, [row?.tokenReserve, row?.usdcReserve]);
+
+  const priceNumber = useMemo(() => {
+    if (!reservePair) return null;
+    return quotePerTokenFromReserves(reservePair[0], reservePair[1], tokenDecimals, QUOTE_DECIMALS);
+  }, [reservePair, tokenDecimals]);
 
   const currentPrice = useMemo(() => {
-    if (!reservePair) return EMPTY;
-    const price = quotePerTokenFromReserves(
-      reservePair[0],
-      reservePair[1],
-      tokenDecimals,
-      QUOTE_DECIMALS
-    );
-    if (price == null) return EMPTY;
-    return `${formatSubscriptPrice(price, 8)} ${quoteSymbol}`;
-  }, [reservePair, tokenDecimals, quoteSymbol]);
+    if (priceNumber == null) return EMPTY;
+    return `${formatSubscriptPrice(priceNumber, 8)} ${quoteSymbol}`;
+  }, [priceNumber, quoteSymbol]);
+
+  const changeLabel = todayChangeLabel(priceNumber, prevClosePrice(row?.prevClose, tokenDecimals));
+  const changeUp = changeLabel.startsWith("+");
 
   return (
     <aside
@@ -163,51 +152,24 @@ export function SwapTokenFacts({
           />
           <div className="min-w-0">
             <h2 className="text-foreground truncate text-sm font-medium tracking-tight">{symbol}</h2>
-            <p className="text-foreground mt-0.5 truncate text-2xl font-semibold tracking-tight tabular-nums">
+            <p className="text-foreground mt-0.5 truncate text-xs font-medium tabular-nums">
               {currentPrice}
             </p>
             <p className="text-muted-foreground mt-0.5 text-[11px] leading-none">
               {t("swap.todayChange")}
-              <span className="text-foreground ml-2 font-medium tabular-nums">{EMPTY}</span>
+              <span
+                className={cn(
+                  "ml-2 font-medium tabular-nums",
+                  changeLabel === EMPTY ? "text-foreground" : changeUp ? "text-brand" : "text-brand-alt"
+                )}
+              >
+                {changeLabel}
+              </span>
             </p>
           </div>
         </div>
 
-        <div className="border-input mt-5 grid grid-cols-2 divide-x divide-border/60 overflow-hidden rounded-xl border">
-          <StatCell
-            label={t("nav.spot")}
-            value={marketText(row?.spotEnabled, t("swap.marketOpen"), t("swap.marketClosed"))}
-            tone={row?.spotEnabled === true ? "text-brand" : "text-brand-alt"}
-            href={
-              row?.spotEnabled === true
-                ? `/spot/${pairPathFromSymbols(symbol, quoteSymbol)}`
-                : undefined
-            }
-          />
-          <StatCell
-            label={t("nav.perps")}
-            value={marketText(true, t("swap.marketOpen"), t("swap.marketClosed"))}
-            tone="text-brand"
-            href={`/perps/${pairPathFromSymbols(symbol, quoteSymbol)}`}
-          />
-        </div>
-
-        <dl className="mt-4 divide-y divide-border/60 overflow-hidden rounded-2xl ring-1 ring-border/50">
-          <MetaRow
-            label={t("ercs20.totalSupply")}
-            value={row ? formatBalance(row.totalSupply, row.decimals) : EMPTY}
-          />
-          <MetaRow
-            label={t("swap.seedAmount")}
-            value={row ? `${formatBalance(row.usdcSeedAmount, QUOTE_DECIMALS)} ${quoteSymbol}` : EMPTY}
-          />
-          <MetaRow
-            label={t("swap.issuePrice")}
-            value={row ? issuePriceLabel(row, quoteSymbol) : EMPTY}
-          />
-        </dl>
-
-        <dl className="mt-4 divide-y divide-border/60 overflow-hidden rounded-2xl ring-1 ring-border/50">
+        <dl className="mt-5 divide-y divide-border/60 overflow-hidden rounded-2xl ring-1 ring-border/50">
           <MetaRow
             label={t("swap.poolReserve").replace("{symbol}", symbol)}
             value={reservePair ? formatBalance(reservePair[0], tokenDecimals) : EMPTY}
@@ -217,6 +179,44 @@ export function SwapTokenFacts({
             value={reservePair ? formatBalance(reservePair[1], QUOTE_DECIMALS) : EMPTY}
           />
         </dl>
+
+        <dl className="mt-4 divide-y divide-border/60 overflow-hidden rounded-2xl ring-1 ring-border/50">
+          <MetaRow
+            label={t("ercs20.totalSupply")}
+            value={row ? formatBalance(row.totalSupply, row.decimals) : EMPTY}
+          />
+          <MetaRow
+            label={t("swap.seedAmount")}
+            value={row ? formatBalance(row.usdcSeedAmount, QUOTE_DECIMALS) : EMPTY}
+          />
+          <MetaRow
+            label={t("swap.issuePrice")}
+            value={row ? issuePriceLabel(row, quoteSymbol) : EMPTY}
+          />
+        </dl>
+
+        <div className="border-input mt-4 grid grid-cols-2 divide-x divide-border/60 overflow-hidden rounded-xl border">
+          <StatCell
+            label={t("nav.spot")}
+            value={marketText(row?.spotListed, t("swap.marketOpen"), t("swap.marketClosed"))}
+            tone={row?.spotListed === true ? "text-brand" : "text-brand-alt"}
+            href={
+              row?.spotListed === true
+                ? `/spot/${pairPathFromSymbols(symbol, quoteSymbol)}`
+                : undefined
+            }
+          />
+          <StatCell
+            label={t("nav.perps")}
+            value={marketText(row?.perpsListed, t("swap.marketOpen"), t("swap.marketClosed"))}
+            tone={row?.perpsListed === true ? "text-brand" : "text-brand-alt"}
+            href={
+              row?.perpsListed === true
+                ? `/perps/${pairPathFromSymbols(symbol, quoteSymbol)}`
+                : undefined
+            }
+          />
+        </div>
 
         <div className="mt-4 rounded-2xl px-3.5 py-3 ring-1 ring-border/50">
           <div className="flex items-center justify-between gap-2">

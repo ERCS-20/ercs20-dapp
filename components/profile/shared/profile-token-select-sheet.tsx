@@ -15,8 +15,8 @@ import { Button } from "@/components/ui/button";
 import { buildErcs20SearchCondition } from "@/lib/profile/ercs20-search-condition";
 import { getProfileTokenQuickPicks } from "@/lib/profile/quick-pick-tokens";
 import { getTokenIconSrc } from "@/lib/tokens/icon-path";
-import { useErcs20Pagination } from "@/services/chain/hooks";
-import type { Ercs20Rsp } from "@/services/chain/types";
+import { useErcs20Pagination } from "@/services/swap/hooks";
+import type { Ercs20Rsp } from "@/services/swap/types";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/providers/i18n-provider";
 
