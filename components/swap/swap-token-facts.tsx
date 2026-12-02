@@ -17,7 +17,7 @@ import { formatBalance } from "@/lib/utils/format/balance";
 import { formatPercentChange, formatSubscriptPrice } from "@/lib/utils/price";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/providers/i18n-provider";
-import { useErcs20Meta } from "@/services/swap/hooks";
+import { useErcs20Meta, useSwapMarketWs } from "@/services/swap/hooks";
 import type { Ercs20Rsp } from "@/services/swap/types";
 
 const EMPTY = "—";
@@ -110,6 +110,7 @@ export function SwapTokenFacts({
     enabled: Boolean(token),
     notifyError: false,
   });
+  useSwapMarketWs(token, row?.id);
 
   const symbol = row?.symbol || tokenSymbol;
   const contract = row?.contract || token;

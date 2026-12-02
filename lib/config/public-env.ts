@@ -48,6 +48,11 @@ export const publicEnv = {
   spotMarketWsUrl: process.env.NEXT_PUBLIC_SPOT_MARKET_WS_URL ?? "",
   /** Perps market WebSocket (native). Empty → live market WS disabled. */
   perpsMarketWsUrl: process.env.NEXT_PUBLIC_PERPS_MARKET_WS_URL ?? "",
+  /**
+   * Swap market WebSocket (native), e.g. `ws://127.0.0.1:13810/ws/market`.
+   * Empty → live reserve / prev-close updates disabled.
+   */
+  swapMarketWsUrl: process.env.NEXT_PUBLIC_SWAP_MARKET_WS_URL ?? "",
 } as const;
 
 /** Default ERC-20 / spot / perps amount decimals (`NEXT_PUBLIC_DEFAULT_DECIMALS`, default 18). */
@@ -75,6 +80,11 @@ export function getSpotMarketWsUrl(): string {
 /** Perps market WS URL, or empty when unset. */
 export function getPerpsMarketWsUrl(): string {
   return publicEnv.perpsMarketWsUrl.trim().replace(/\/$/, "");
+}
+
+/** Swap market WS URL, or empty when unset. */
+export function getSwapMarketWsUrl(): string {
+  return publicEnv.swapMarketWsUrl.trim().replace(/\/$/, "");
 }
 
 export function getExplorerTxUrl(txHash: string): string | null {
