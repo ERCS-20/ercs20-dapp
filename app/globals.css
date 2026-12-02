@@ -198,9 +198,15 @@
   }
 
   .swap-page-shell {
-    align-items: flex-start;
-    padding-top: clamp(5rem, 10vh, 8rem);
+    padding-top: clamp(2.5rem, 8vh, 5rem);
     padding-bottom: 3rem;
+  }
+
+  @media (min-width: 1024px) {
+    .swap-page-shell {
+      padding-top: 0.75rem;
+      padding-bottom: 4rem;
+    }
   }
 
   .swap-panel {

@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowDownIcon, Settings2Icon } from "lucide-react";
 import { formatUnits, parseUnits } from "viem";
 import { toast } from "sonner";
@@ -28,6 +29,7 @@ import {
   getSwapTargetChainId,
   isSwapEnvConfigured,
 } from "@/lib/config/swap-target";
+import { pairPathFromSymbols } from "@/lib/market/pair";
 import { minOutAfterSlippage, swapDeadlineTimestamp } from "@/lib/swap/min-out";
 import { getTokenIconSrc } from "@/lib/tokens/icon-path";
 import { findErcs20ListMetaByAddress } from "@/lib/tokens/ercs20-search";
@@ -37,12 +39,44 @@ import { useSwapSettings } from "@/hooks/use-swap-settings";
 import { useTokenBalance } from "@/hooks/use-token-balance";
 import { useWallet } from "@/hooks/use-wallet";
 import { useI18n } from "@/providers/i18n-provider";
+import { useErcs20Meta } from "@/services/swap/hooks";
 
 const DISCONNECTED = "--";
 const NATIVE_DECIMALS = 18;
 
 const swapPageShellClass =
-  "swap-page-shell relative isolate flex min-h-full w-full flex-1 justify-center px-3 sm:px-4 lg:px-6";
+  "swap-page-shell relative isolate flex min-h-full w-full flex-1 flex-col items-center px-3 sm:px-4 lg:px-6";
+
+const swapStageClass = "flex w-full max-w-[480px] flex-1 flex-col lg:max-w-[90rem]";
+
+function MarketLink({
+  href,
+  enabled,
+  children,
+}: {
+  href: string;
+  enabled: boolean;
+  children: ReactNode;
+}) {
+  const className = cn(
+    "inline-flex h-12 items-center rounded-full border px-8 text-[15px] font-medium",
+    enabled
+      ? "border-foreground/20 bg-card text-foreground shadow-sm hover:border-primary hover:text-primary"
+      : "cursor-not-allowed border-dashed border-border bg-transparent text-muted-foreground"
+  );
+  if (!enabled) {
+    return (
+      <span className={className} aria-disabled="true">
+        {children}
+      </span>
+    );
+  }
+  return (
+    <Link href={href} className={className}>
+      {children}
+    </Link>
+  );
+}
 
 function trimDecimalInput(s: string): string {
   if (!s.includes(".")) return s;
@@ -152,6 +186,10 @@ export function SwapCard() {
   const [tokenSheetOpen, setTokenSheetOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsMountKey, setSettingsMountKey] = useState(0);
+  const { data: tokenMeta } = useErcs20Meta(token, {
+    enabled: Boolean(token),
+    notifyError: false,
+  });
 
   const {
     slippageBps,
@@ -427,9 +465,15 @@ export function SwapCard() {
 
   const busy = isWritePending || isConfirming;
 
+  const quoteSymbol = t("swap.native");
+  const marketPath = pairPathFromSymbols(displaySymbol, quoteSymbol);
+  const spotListed = tokenMeta?.spotListed === true;
+  const perpsListed = tokenMeta?.perpsListed === true;
+
   return (
     <PageShell className={swapPageShellClass}>
-      <section className="relative z-10 mx-auto w-full max-w-[480px] lg:max-w-none lg:w-fit" aria-labelledby="swap-title">
+      <section className="relative z-10 flex w-full flex-1 flex-col items-center" aria-labelledby="swap-title">
+      <div className={swapStageClass}>
       {factory && targetChainId != null ? (
         <Ercs20TokenSelectSheet
           open={tokenSheetOpen}
@@ -456,13 +500,38 @@ export function SwapCard() {
         }}
       />
 
-      <div className="swap-panel overflow-hidden rounded-[28px] border lg:grid lg:grid-cols-[17.5rem_30rem]">
-        <SwapTokenFacts
-          token={token}
-          tokenSymbol={displaySymbol}
-          quoteSymbol={t("swap.native")}
-        />
-        <div className="p-5 sm:p-6">
+      <SwapTokenFacts
+        token={token}
+        tokenSymbol={displaySymbol}
+        quoteSymbol={quoteSymbol}
+      />
+
+      <div className="flex w-full flex-1 flex-col items-center lg:mt-[86px] lg:flex-none lg:grid lg:grid-cols-[minmax(0,1fr)_30rem] lg:items-start lg:gap-16">
+        <div className="hidden max-w-2xl lg:block">
+          <p className="text-brand mb-4 text-xs font-medium tracking-[0.14em] uppercase">ERCS-20</p>
+          <h2 className="text-foreground text-5xl leading-[1.05] font-semibold tracking-[-0.035em] text-balance">
+            {t("swap.liquidityTitle")}
+          </h2>
+          <p className="text-muted-foreground mt-6 text-lg leading-relaxed text-pretty">
+            {t("swap.liquidityTrade")}
+          </p>
+          <p className="text-muted-foreground mt-4 text-lg leading-relaxed text-pretty">
+            {t("swap.liquidityBody")}
+          </p>
+          <p className="text-foreground mt-4 text-lg leading-relaxed text-pretty">
+            {t("swap.liquidityMore")}
+          </p>
+          <div className="mt-8 flex items-center gap-3">
+            <MarketLink href={`/spot/${marketPath}`} enabled={spotListed}>
+              {t("nav.spot")}
+            </MarketLink>
+            <MarketLink href={`/perps/${marketPath}`} enabled={perpsListed}>
+              {t("nav.perps")}
+            </MarketLink>
+          </div>
+        </div>
+
+        <div className="swap-panel w-full max-w-[480px] overflow-hidden rounded-[28px] border p-5 sm:p-6 lg:max-w-none">
           <div className="mb-2 flex items-center justify-between gap-2 sm:mb-3">
             <h1
               id="swap-title"
@@ -600,6 +669,7 @@ export function SwapCard() {
                         : t("swap.sell")}
           </Button>
         </div>
+      </div>
       </div>
     </section>
     </PageShell>

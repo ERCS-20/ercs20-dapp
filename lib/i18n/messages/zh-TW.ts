@@ -293,6 +293,11 @@ export const zhTW = {
     outputEstimate: "預計獲得",
     disconnectedHint: "連接錢包以兌換",
     invalidAmount: "金額無效",
+    liquidityTitle: "流動性留在池子裡",
+    liquidityBody: "ERCS-20 的池子在建立時放入流動性。之後不能添加流動性，也不能移除流動性。",
+    liquidityTrade:
+      "買入是把計價資產打進合約、換出代幣。賣出是把代幣打進去、換回計價資產。沒有 approve 更安全。每筆兌換大約留 0.2%，可以提取到發行方。成交本身也能變成收入。",
+    liquidityMore: "池子深度不夠時，去現貨或合約交易。",
   },
   ercs20: {
     title: "部署 ERCS-20",
