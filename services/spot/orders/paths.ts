@@ -6,6 +6,8 @@ export const SpotOrdersApi = {
   ordersList: "/spot/orders/orders/list",
   ordersHistoryPagination: "/spot/orders/orders-history/pagination",
   ordersTradeHistoryPagination: "/spot/orders/orders-trade-history/pagination",
+  ordersTradeHistoryListByOrder: "/spot/orders/orders-trade-history/list-by-order",
+  ordersCancelHistoryList: "/spot/orders/orders-cancel-history/list",
   ordersPlace: "/spot/orders/orders/place",
   ordersCancel: "/spot/orders/orders/cancel",
   userBalance: "/spot/orders/user-balances/balance",

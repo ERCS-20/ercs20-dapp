@@ -40,6 +40,12 @@ function parseAvailableBalance(raw: string): number {
   return Number.isFinite(n) && n > 0 ? n : 0;
 }
 
+/** No ledger row or no query result → em dash. A queried zero stays "0". */
+function formatAvailableBalance(raw: string | number | bigint | null | undefined): string {
+  if (raw == null) return "—";
+  return formatBalance(raw, getDefaultDecimals());
+}
+
 function formatInputDecimal(value: number): string {
   if (!Number.isFinite(value) || value <= 0) return "";
   return sanitizeDecimal(
@@ -106,15 +112,13 @@ export function SpotOrderForm({
   const availableBase = useMemo(() => {
     if (!isAuthenticated) return "—";
     if (balancesPending) return "…";
-    if (!pairBalances) return "0";
-    return formatBalance(pairBalances.baseBalance, getDefaultDecimals());
+    return formatAvailableBalance(pairBalances?.baseBalance);
   }, [balancesPending, isAuthenticated, pairBalances]);
 
   const availableQuote = useMemo(() => {
     if (!isAuthenticated) return "—";
     if (balancesPending) return "…";
-    if (!pairBalances) return "0";
-    return formatBalance(pairBalances.quoteBalance, getDefaultDecimals());
+    return formatAvailableBalance(pairBalances?.quoteBalance);
   }, [balancesPending, isAuthenticated, pairBalances]);
 
   const effectivePrice = useMemo(() => {

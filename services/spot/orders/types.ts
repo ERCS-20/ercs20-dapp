@@ -125,6 +125,40 @@ export type OrdersTradeHistoryRsp = {
 export type OrdersTradeHistoryPaginationReq = PaginationCondition<Record<string, never>>;
 export type OrdersTradeHistoryPaginationRsp = PaginationRepertory<OrdersTradeHistoryRsp>;
 
+/** Mirrors `exchange.orbix.spot.orders.dto.OrdersTradeHistoryOrderListReq`. */
+export type OrdersTradeHistoryOrderListReq = {
+  orderId: ApiBigInt;
+};
+
+export type OrdersTradeHistoryListRsp = OrdersTradeHistoryRsp[];
+
+/** Mirrors `exchange.orbix.spot.orders.dto.OrdersCancelHistoryListReq`. */
+export type OrdersCancelHistoryListReq = {
+  orderId: ApiBigInt;
+};
+
+/** Mirrors `exchange.orbix.spot.orders.dto.OrdersCancelHistoryRsp`. */
+export type OrdersCancelHistoryRsp = {
+  id: ApiBigInt;
+  sequence: ApiBigInt;
+  tradeIndex: number;
+  pairId: number;
+  pairCode: string;
+  orderId: ApiBigInt;
+  userId: number;
+  tokenAddress: string;
+  quantity: ApiBigInt;
+  amount: ApiBigInt;
+  reasonCode: string;
+  status: string;
+  /** Unix epoch milliseconds. */
+  createdAt: number;
+  /** Unix epoch milliseconds. */
+  updatedAt: number;
+};
+
+export type OrdersCancelHistoryListRsp = OrdersCancelHistoryRsp[];
+
 /** Mirrors `exchange.orbix.spot.orders.dto.UserBalancesReq`. */
 export type OrdersUserBalanceReq = {
   userBalancesId: number;
@@ -146,14 +180,17 @@ export type OrdersUserBalancesPairReq = {
   quoteTokenAddress: string;
 };
 
-/** Mirrors `exchange.orbix.spot.orders.dto.UserBalancesPairRsp`. BigInteger → string in JSON. */
+/**
+ * Mirrors `exchange.orbix.spot.orders.dto.UserBalancesPairRsp`. BigInteger → string in JSON.
+ * A null balance means that side has no ledger row (not queried). A queried zero stays `0`.
+ */
 export type OrdersUserBalancesPairRsp = {
   /** Ledger id for base token — used as `userBalanceId` when selling. */
   baseUserBalanceId: number | null;
-  baseBalance: ApiBigInt;
+  baseBalance: ApiBigInt | null;
   /** Ledger id for quote token — used as `userBalanceId` when buying. */
   quoteUserBalanceId: number | null;
-  quoteBalance: ApiBigInt;
+  quoteBalance: ApiBigInt | null;
 };
 
 /** Mirrors `exchange.orbix.spot.orders.dto.UserPairRsp`. */

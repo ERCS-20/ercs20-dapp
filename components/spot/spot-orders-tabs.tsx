@@ -30,6 +30,10 @@ import { useAuth } from "@/providers/auth-provider";
 import { useI18n } from "@/providers/i18n-provider";
 import { getOrderSalt, getOrdersUserBalance, getPairByCode } from "@/services/spot/orders/api";
 import {
+  SpotOrderDetailDialog,
+  type OrderDetailTarget,
+} from "@/components/spot/spot-order-detail-dialog";
+import {
   useCancelOrder,
   useOrdersHistoryPagination,
   useOrdersList,
@@ -50,6 +54,7 @@ export function SpotOrdersTabs({
   className?: string;
 }) {
   const { t } = useI18n();
+  const [orderDetailTarget, setOrderDetailTarget] = useState<OrderDetailTarget | null>(null);
   const tabs: { id: SpotOrdersTab; label: string }[] = [
     { id: "open", label: t("spot.openOrders") },
     { id: "history", label: t("spot.orderHistory") },
@@ -83,10 +88,28 @@ export function SpotOrdersTabs({
       </div>
 
       <div className="min-h-0 flex-1 overflow-x-auto overflow-y-auto p-3 sm:p-4">
-        {tab === "open" && <OpenOrdersTable />}
-        {tab === "history" && <HistoryOrdersTable />}
+        {tab === "open" && (
+          <OpenOrdersTable
+            onOrderDetails={(row) =>
+              setOrderDetailTarget({ orderId: row.orderId, pairLabel: row.pairLabel })
+            }
+          />
+        )}
+        {tab === "history" && (
+          <HistoryOrdersTable
+            onOrderDetails={(row) =>
+              setOrderDetailTarget({ orderId: row.orderId, pairLabel: row.pairLabel })
+            }
+          />
+        )}
         {tab === "trades" && <TradeHistoryTable />}
       </div>
+      <SpotOrderDetailDialog
+        target={orderDetailTarget}
+        onOpenChange={(next) => {
+          if (!next) setOrderDetailTarget(null);
+        }}
+      />
     </section>
   );
 }
@@ -134,7 +157,14 @@ function resolveOrdersTableMessage({
   return null;
 }
 
-function OpenOrdersTable() {
+const rowActionClass =
+  "border-border text-brand hover:bg-muted/50 hover:text-brand/80 disabled:text-muted-foreground inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium disabled:cursor-not-allowed";
+
+function OpenOrdersTable({
+  onOrderDetails,
+}: {
+  onOrderDetails: (row: OpenOrderRow) => void;
+}) {
   const { t } = useI18n();
   const { isAuthenticated, authReady } = useAuth();
   const { address, chainId, isConnected } = useWallet();
@@ -292,20 +322,29 @@ function OpenOrdersTable() {
                   {formatOpenOrderStatus(row.status, t)}
                 </td>
                 <td className="py-2.5 whitespace-nowrap">
-                  {row.status === "Cancelling" ? (
-                    <span className="text-muted-foreground text-xs">
-                      {t("spot.cancelling")}
-                    </span>
-                  ) : (
+                  <div className="flex items-center gap-1.5">
                     <button
                       type="button"
-                      disabled={!canCancel || rowBusy}
-                      onClick={() => void handleCancel(row)}
-                      className="border-border text-brand hover:bg-muted/50 hover:text-brand/80 disabled:text-muted-foreground inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium disabled:cursor-not-allowed"
+                      onClick={() => onOrderDetails(row)}
+                      className={rowActionClass}
                     >
-                      {rowBusy ? t("spot.cancelling") : t("spot.cancel")}
+                      {t("spot.details")}
                     </button>
-                  )}
+                    {row.status === "Cancelling" ? (
+                      <span className="text-muted-foreground text-xs">
+                        {t("spot.cancelling")}
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={!canCancel || rowBusy}
+                        onClick={() => void handleCancel(row)}
+                        className={rowActionClass}
+                      >
+                        {rowBusy ? t("spot.cancelling") : t("spot.cancel")}
+                      </button>
+                    )}
+                  </div>
                 </td>
               </tr>
             );
@@ -316,7 +355,11 @@ function OpenOrdersTable() {
   );
 }
 
-function HistoryOrdersTable() {
+function HistoryOrdersTable({
+  onOrderDetails,
+}: {
+  onOrderDetails: (row: ReturnType<typeof ordersHistoryRspToRow>) => void;
+}) {
   const { t } = useI18n();
   const { isAuthenticated, authReady } = useAuth();
 
@@ -335,7 +378,7 @@ function HistoryOrdersTable() {
     [data?.pageItems]
   );
 
-  const colSpan = 12;
+  const colSpan = 13;
   const emptyMessage = resolveOrdersTableMessage({
     authReady,
     isAuthenticated,
@@ -362,7 +405,8 @@ function HistoryOrdersTable() {
           <th className="pb-2 pr-4 font-medium whitespace-nowrap">{t("spot.fee")}</th>
           <th className="pb-2 pr-4 font-medium whitespace-nowrap">{t("spot.placedAt")}</th>
           <th className="pb-2 pr-4 font-medium whitespace-nowrap">{t("spot.completedAt")}</th>
-          <th className="pb-2 font-medium whitespace-nowrap">{t("spot.status")}</th>
+          <th className="pb-2 pr-4 font-medium whitespace-nowrap">{t("spot.status")}</th>
+          <th className="pb-2 font-medium whitespace-nowrap">{t("spot.action")}</th>
         </tr>
       </thead>
       <tbody>
@@ -413,8 +457,17 @@ function HistoryOrdersTable() {
               <td className="text-muted-foreground py-2.5 pr-4 tabular-nums whitespace-nowrap">
                 {formatUtcDateTime(row.completedAt)}
               </td>
-              <td className="text-muted-foreground py-2.5 whitespace-nowrap">
+              <td className="text-muted-foreground py-2.5 pr-4 whitespace-nowrap">
                 {formatOrderHistoryStatus(row.status, t)}
+              </td>
+              <td className="py-2.5 whitespace-nowrap">
+                <button
+                  type="button"
+                  onClick={() => onOrderDetails(row)}
+                  className={rowActionClass}
+                >
+                  {t("spot.details")}
+                </button>
               </td>
             </tr>
           ))

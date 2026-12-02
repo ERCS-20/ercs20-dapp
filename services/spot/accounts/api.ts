@@ -78,10 +78,10 @@ function ensureUserBalancesIdsLoaded(): void {
 }
 
 /**
- * Resolve ledger `userBalancesId` for a token.
+ * Ledger `userBalancesId` for a token, or null when the user has no balance row yet.
  * Uses localStorage + in-memory map; calls {@link listUserBalances} only on miss.
  */
-export async function resolveSpotUserBalancesId(tokenAddress: string): Promise<number> {
+export async function findSpotUserBalancesId(tokenAddress: string): Promise<number | null> {
   const token = tokenAddress.trim().toLowerCase();
   if (!token) {
     throw new Error("Missing token address for user balances id lookup");
@@ -102,9 +102,14 @@ export async function resolveSpotUserBalancesId(tokenAddress: string): Promise<n
   }
   await listInflight;
 
-  const id = idByToken.get(token);
+  return idByToken.get(token) ?? null;
+}
+
+/** Same as {@link findSpotUserBalancesId}, but throws when the token has no ledger row. */
+export async function resolveSpotUserBalancesId(tokenAddress: string): Promise<number> {
+  const id = await findSpotUserBalancesId(tokenAddress);
   if (id == null) {
-    throw new Error(`User balance not found for token ${token}`);
+    throw new Error(`User balance not found for token ${tokenAddress.trim().toLowerCase()}`);
   }
   return id;
 }

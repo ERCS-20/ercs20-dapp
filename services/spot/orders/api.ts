@@ -6,7 +6,7 @@ import {
 } from "@/lib/storage/local-storage";
 import { allocateCachedSalt } from "@/lib/utils/allocate-cached-salt";
 import { apiBigIntToString, parseApiBigInt } from "@/lib/utils/coerce-bigint";
-import { resolveSpotUserBalancesId } from "@/services/spot/accounts/api";
+import { findSpotUserBalancesId, resolveSpotUserBalancesId } from "@/services/spot/accounts/api";
 import { resolveSpotBalanceTokenAddress } from "@/lib/tokens/spot-balance-token";
 import { SpotOrdersApi } from "@/services/spot/orders/paths";
 import type {
@@ -16,6 +16,10 @@ import type {
   OrdersHistoryPaginationReq,
   OrdersHistoryPaginationRsp,
   OrdersListRsp,
+  OrdersCancelHistoryListReq,
+  OrdersCancelHistoryListRsp,
+  OrdersTradeHistoryOrderListReq,
+  OrdersTradeHistoryListRsp,
   OrdersTradeHistoryPaginationReq,
   OrdersTradeHistoryPaginationRsp,
   OrdersUserBalanceReq,
@@ -123,6 +127,20 @@ export function paginationOrdersTradeHistory(req: OrdersTradeHistoryPaginationRe
   );
 }
 
+/** POST /spot/orders/orders-trade-history/list-by-order */
+export function listOrdersTradeHistoryByOrder(req: OrdersTradeHistoryOrderListReq) {
+  return request.post<OrdersTradeHistoryListRsp>(SpotOrdersApi.ordersTradeHistoryListByOrder, {
+    orderId: apiBigIntToString(req.orderId),
+  });
+}
+
+/** POST /spot/orders/orders-cancel-history/list */
+export function listOrdersCancelHistory(req: OrdersCancelHistoryListReq) {
+  return request.post<OrdersCancelHistoryListRsp>(SpotOrdersApi.ordersCancelHistoryList, {
+    orderId: apiBigIntToString(req.orderId),
+  });
+}
+
 /** POST /orders/user-balances/balance — `userId` from gateway JWT headers. */
 export async function getOrdersUserBalance(req: {
   tokenAddress: string;
@@ -141,7 +159,62 @@ export async function getOrdersUserBalance(req: {
   return request.post<OrdersUserBalanceRsp>(SpotOrdersApi.userBalance, body);
 }
 
-/** POST /orders/user-balances/balances-pair — `userId` from gateway JWT headers. */
+function explicitUserBalancesId(id: number | undefined): number | null {
+  return id != null && id > 0 ? id : null;
+}
+
+async function resolveSideUserBalancesId(
+  tokenAddress: string,
+  explicitId: number | undefined
+): Promise<number | null> {
+  const given = explicitUserBalancesId(explicitId);
+  if (given != null) return given;
+  return findSpotUserBalancesId(tokenAddress);
+}
+
+function postOrdersUserBalance(tokenAddress: string, userBalancesId: number) {
+  const body: OrdersUserBalanceReq = { userBalancesId, tokenAddress };
+  return request.post<OrdersUserBalanceRsp>(SpotOrdersApi.userBalance, body);
+}
+
+function absentPairBalances(): OrdersUserBalancesPairRsp {
+  return {
+    baseUserBalanceId: null,
+    baseBalance: null,
+    quoteUserBalanceId: null,
+    quoteBalance: null,
+  };
+}
+
+/** One ledger row: query that side. The missing side stays null (not zero). */
+async function pairBalancesFromSingleSide(
+  baseTokenAddress: string,
+  quoteTokenAddress: string,
+  baseUserBalancesId: number | null,
+  quoteUserBalancesId: number | null
+): Promise<OrdersUserBalancesPairRsp> {
+  const [base, quote] = await Promise.all([
+    baseUserBalancesId != null
+      ? postOrdersUserBalance(baseTokenAddress, baseUserBalancesId)
+      : null,
+    quoteUserBalancesId != null
+      ? postOrdersUserBalance(quoteTokenAddress, quoteUserBalancesId)
+      : null,
+  ]);
+
+  return {
+    baseUserBalanceId: base?.userBalanceId ?? null,
+    baseBalance: base?.balance ?? null,
+    quoteUserBalanceId: quote?.userBalanceId ?? null,
+    quoteBalance: quote?.balance ?? null,
+  };
+}
+
+/**
+ * Pair spot balances. Both ledger rows → `balances-pair`.
+ * Only one row (user deposited a single token) → `userBalance` for that side; the other balance stays null.
+ * Neither row → both balances null, no balance request.
+ */
 export async function getPairBalances(req: {
   baseTokenAddress: string;
   quoteTokenAddress: string;
@@ -151,21 +224,30 @@ export async function getPairBalances(req: {
   const baseTokenAddress = req.baseTokenAddress.toLowerCase();
   const quoteTokenAddress = req.quoteTokenAddress.toLowerCase();
   const [baseUserBalancesId, quoteUserBalancesId] = await Promise.all([
-    req.baseUserBalancesId != null && req.baseUserBalancesId > 0
-      ? req.baseUserBalancesId
-      : resolveSpotUserBalancesId(baseTokenAddress),
-    req.quoteUserBalancesId != null && req.quoteUserBalancesId > 0
-      ? req.quoteUserBalancesId
-      : resolveSpotUserBalancesId(quoteTokenAddress),
+    resolveSideUserBalancesId(baseTokenAddress, req.baseUserBalancesId),
+    resolveSideUserBalancesId(quoteTokenAddress, req.quoteUserBalancesId),
   ]);
 
-  const body: OrdersUserBalancesPairReq = {
-    baseUserBalancesId,
+  if (baseUserBalancesId != null && quoteUserBalancesId != null) {
+    const body: OrdersUserBalancesPairReq = {
+      baseUserBalancesId,
+      baseTokenAddress,
+      quoteUserBalancesId,
+      quoteTokenAddress,
+    };
+    return request.post<OrdersUserBalancesPairRsp>(SpotOrdersApi.userBalancesPair, body);
+  }
+
+  if (baseUserBalancesId == null && quoteUserBalancesId == null) {
+    return absentPairBalances();
+  }
+
+  return pairBalancesFromSingleSide(
     baseTokenAddress,
-    quoteUserBalancesId,
     quoteTokenAddress,
-  };
-  return request.post<OrdersUserBalancesPairRsp>(SpotOrdersApi.userBalancesPair, body);
+    baseUserBalancesId,
+    quoteUserBalancesId
+  );
 }
 
 /** POST /orders/userPairs/pairs — `userId` from gateway JWT headers. */
