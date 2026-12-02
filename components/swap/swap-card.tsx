@@ -59,10 +59,10 @@ function MarketLink({
   children: ReactNode;
 }) {
   const className = cn(
-    "inline-flex h-12 items-center rounded-full border px-8 text-[15px] font-medium",
+    "inline-flex h-9 items-center rounded-full border px-3.5 text-sm font-medium",
     enabled
-      ? "border-foreground/20 bg-card text-foreground shadow-sm hover:border-primary hover:text-primary"
-      : "cursor-not-allowed border-dashed border-border bg-transparent text-muted-foreground"
+      ? "border-border bg-transparent text-foreground hover:border-primary hover:text-primary"
+      : "cursor-not-allowed border-dashed border-border/80 bg-transparent text-muted-foreground"
   );
   if (!enabled) {
     return (
@@ -506,28 +506,31 @@ export function SwapCard() {
         quoteSymbol={quoteSymbol}
       />
 
-      <div className="flex w-full flex-1 flex-col items-center lg:mt-[86px] lg:flex-none lg:grid lg:grid-cols-[minmax(0,1fr)_30rem] lg:items-start lg:gap-16">
-        <div className="hidden max-w-2xl lg:block">
-          <p className="text-brand mb-4 text-xs font-medium tracking-[0.14em] uppercase">ERCS-20</p>
-          <h2 className="text-foreground text-5xl leading-[1.05] font-semibold tracking-[-0.035em] text-balance">
+      <div className="swap-rows-gap flex w-full flex-1 flex-col items-center lg:flex-none lg:grid lg:grid-cols-[minmax(0,1fr)_30rem] lg:items-start lg:gap-16">
+        <div className="hidden max-w-xl lg:block">
+          <p className="text-brand mb-3 text-xs font-medium tracking-[0.14em] uppercase">ERCS-20</p>
+          <h2 className="text-foreground text-4xl leading-[1.15] font-semibold tracking-[-0.02em] text-balance">
             {t("swap.liquidityTitle")}
           </h2>
-          <p className="text-muted-foreground mt-6 text-lg leading-relaxed text-pretty">
-            {t("swap.liquidityTrade")}
+          <p className="text-muted-foreground mt-5 text-base leading-relaxed text-pretty">
+            {t("swap.liquidityTrade")}{" "}
+            <span className="text-foreground">{t("swap.liquidityFee")}</span>
           </p>
-          <p className="text-muted-foreground mt-4 text-lg leading-relaxed text-pretty">
+          <p className="text-muted-foreground mt-3 text-base leading-relaxed text-pretty">
             {t("swap.liquidityBody")}
           </p>
-          <p className="text-foreground mt-4 text-lg leading-relaxed text-pretty">
-            {t("swap.liquidityMore")}
-          </p>
-          <div className="mt-8 flex items-center gap-3">
-            <MarketLink href={`/spot/${marketPath}`} enabled={spotListed}>
-              {t("nav.spot")}
-            </MarketLink>
-            <MarketLink href={`/perps/${marketPath}`} enabled={perpsListed}>
-              {t("nav.perps")}
-            </MarketLink>
+          <div className="mt-5">
+            <p className="text-foreground text-base leading-relaxed text-pretty">
+              {t("swap.liquidityMore")}
+            </p>
+            <div className="mt-3 flex items-center gap-2">
+              <MarketLink href={`/spot/${marketPath}`} enabled={spotListed}>
+                {t("nav.spot")}
+              </MarketLink>
+              <MarketLink href={`/perps/${marketPath}`} enabled={perpsListed}>
+                {t("nav.perps")}
+              </MarketLink>
+            </div>
           </div>
         </div>
 

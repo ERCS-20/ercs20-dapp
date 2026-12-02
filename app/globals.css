@@ -182,10 +182,12 @@
   }
 
   .swap-page-glow {
-    background: radial-gradient(
-      ellipse 68% 52% at 50% 40%,
-      color-mix(in oklch, var(--primary) 14%, transparent),
-      transparent 72%
+    background: linear-gradient(
+      90deg,
+      color-mix(in oklch, var(--primary) 18%, transparent) 0%,
+      color-mix(in oklch, var(--primary) 5%, transparent) 22%,
+      color-mix(in oklch, var(--primary) 5%, transparent) 78%,
+      color-mix(in oklch, var(--primary) 18%, transparent) 100%
     );
   }
 
@@ -206,6 +208,11 @@
     .swap-page-shell {
       padding-top: 0.75rem;
       padding-bottom: 4rem;
+    }
+
+    /* 1024px 保持 86px；更宽的屏幕按视口加距，到 168px 封顶。 */
+    .swap-rows-gap {
+      margin-top: clamp(86px, 8.4vw, 168px);
     }
   }
 
