@@ -52,32 +52,26 @@ const swapStageClass = "flex w-full max-w-[480px] flex-1 flex-col lg:max-w-[90re
 function MarketLink({
   href,
   enabled,
-  variant,
   children,
 }: {
   href: string;
   enabled: boolean;
-  variant: "default" | "secondary";
   children: ReactNode;
 }) {
-  const className = "h-11 rounded-full px-5 text-sm font-medium shadow-none";
+  const className = cn(
+    "h-11 rounded-full px-5 text-sm font-medium shadow-none",
+    "disabled:bg-primary disabled:text-primary-foreground disabled:opacity-100",
+    "disabled:pointer-events-auto disabled:cursor-not-allowed disabled:hover:bg-primary"
+  );
   if (!enabled) {
     return (
-      <span
-        className={cn(
-          "inline-flex h-11 cursor-not-allowed items-center rounded-full px-5 text-sm font-medium",
-          variant === "default"
-            ? "bg-primary/25 text-foreground"
-            : "bg-background text-foreground"
-        )}
-        aria-disabled="true"
-      >
+      <Button type="button" variant="default" disabled className={className}>
         {children}
-      </span>
+      </Button>
     );
   }
   return (
-    <Button asChild variant={variant} className={className}>
+    <Button asChild variant="default" className={className}>
       <Link href={href}>{children}</Link>
     </Button>
   );
@@ -536,10 +530,10 @@ export function SwapCard() {
             {t("swap.liquidityMore")}
           </p>
           <div className="mt-8 flex items-center gap-3">
-            <MarketLink href={`/spot/${marketPath}`} enabled={spotListed} variant="default">
+            <MarketLink href={`/spot/${marketPath}`} enabled={spotListed}>
               {t("nav.spot")}
             </MarketLink>
-            <MarketLink href={`/perps/${marketPath}`} enabled={perpsListed} variant="secondary">
+            <MarketLink href={`/perps/${marketPath}`} enabled={perpsListed}>
               {t("nav.perps")}
             </MarketLink>
           </div>
