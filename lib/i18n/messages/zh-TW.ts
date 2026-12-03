@@ -288,16 +288,14 @@ export const zhTW = {
     factsTitle: "代幣資訊",
     poolReserve: "{symbol} 儲備",
     saveSettings: "儲存",
+    close: "關閉",
     slippageBpsHint: "50 = 0.5%，最大 5000（50%）。",
     deadlineHint: "1–1440 分鐘。",
     outputEstimate: "預計獲得",
     disconnectedHint: "連接錢包以兌換",
     invalidAmount: "金額無效",
-    liquidityTitle: "流動性留在池子裡",
+    liquidityHeadline: "沒有免費代幣。流動性就是收入。",
     liquidityBody: "ERCS-20 的池子在建立時放入流動性。之後不能添加流動性，也不能移除流動性。",
-    liquidityTrade:
-      "買入是把計價資產打進合約、換出代幣。賣出是把代幣打進去、換回計價資產。沒有 approve 更安全。",
-    liquidityFee: "每筆兌換大約留 0.2%，可以提取到發行方。成交本身也能變成收入。",
     liquidityMore: "池子深度不夠時，去現貨或合約交易。",
   },
   ercs20: {

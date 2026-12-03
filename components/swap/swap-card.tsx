@@ -52,29 +52,34 @@ const swapStageClass = "flex w-full max-w-[480px] flex-1 flex-col lg:max-w-[90re
 function MarketLink({
   href,
   enabled,
+  variant,
   children,
 }: {
   href: string;
   enabled: boolean;
+  variant: "default" | "secondary";
   children: ReactNode;
 }) {
-  const className = cn(
-    "inline-flex h-9 items-center rounded-full border px-3.5 text-sm font-medium",
-    enabled
-      ? "border-border bg-transparent text-foreground hover:border-primary hover:text-primary"
-      : "cursor-not-allowed border-dashed border-border/80 bg-transparent text-muted-foreground"
-  );
+  const className = "h-11 rounded-full px-5 text-sm font-medium shadow-none";
   if (!enabled) {
     return (
-      <span className={className} aria-disabled="true">
+      <span
+        className={cn(
+          "inline-flex h-11 cursor-not-allowed items-center rounded-full px-5 text-sm font-medium",
+          variant === "default"
+            ? "bg-primary/25 text-foreground"
+            : "bg-background text-foreground"
+        )}
+        aria-disabled="true"
+      >
         {children}
       </span>
     );
   }
   return (
-    <Link href={href} className={className}>
-      {children}
-    </Link>
+    <Button asChild variant={variant} className={className}>
+      <Link href={href}>{children}</Link>
+    </Button>
   );
 }
 
@@ -506,31 +511,37 @@ export function SwapCard() {
         quoteSymbol={quoteSymbol}
       />
 
-      <div className="swap-rows-gap flex w-full flex-1 flex-col items-center lg:flex-none lg:grid lg:grid-cols-[minmax(0,1fr)_30rem] lg:items-start lg:gap-16">
-        <div className="hidden max-w-xl lg:block">
-          <p className="text-brand mb-3 text-xs font-medium tracking-[0.14em] uppercase">ERCS-20</p>
-          <h2 className="text-foreground text-4xl leading-[1.15] font-semibold tracking-[-0.02em] text-balance">
-            {t("swap.liquidityTitle")}
-          </h2>
-          <p className="text-muted-foreground mt-5 text-base leading-relaxed text-pretty">
-            {t("swap.liquidityTrade")}{" "}
-            <span className="text-foreground">{t("swap.liquidityFee")}</span>
+      <div className="swap-rows-gap flex w-full flex-1 flex-col items-center lg:flex-none lg:grid lg:grid-cols-[minmax(0,1fr)_30rem] lg:items-center lg:gap-16">
+        <div className="hidden max-w-lg lg:block">
+          <p className="text-foreground mb-6 flex items-center gap-3 text-lg font-normal tracking-tight">
+            <span className="bg-muted flex size-9 shrink-0 items-center justify-center rounded-xl">
+              <Image
+                src="/brand/orbix.svg"
+                alt=""
+                width={20}
+                height={20}
+                className="size-5"
+                unoptimized
+              />
+            </span>
+            ERCS-20
           </p>
-          <p className="text-muted-foreground mt-3 text-base leading-relaxed text-pretty">
+          <h2 className="text-foreground text-5xl leading-[1.12] font-light tracking-[-0.03em] text-balance">
+            {t("swap.liquidityHeadline")}
+          </h2>
+          <p className="text-foreground mt-6 text-base leading-relaxed text-pretty">
             {t("swap.liquidityBody")}
           </p>
-          <div className="mt-5">
-            <p className="text-foreground text-base leading-relaxed text-pretty">
-              {t("swap.liquidityMore")}
-            </p>
-            <div className="mt-3 flex items-center gap-2">
-              <MarketLink href={`/spot/${marketPath}`} enabled={spotListed}>
-                {t("nav.spot")}
-              </MarketLink>
-              <MarketLink href={`/perps/${marketPath}`} enabled={perpsListed}>
-                {t("nav.perps")}
-              </MarketLink>
-            </div>
+          <p className="text-foreground mt-3 text-base leading-relaxed text-pretty">
+            {t("swap.liquidityMore")}
+          </p>
+          <div className="mt-8 flex items-center gap-3">
+            <MarketLink href={`/spot/${marketPath}`} enabled={spotListed} variant="default">
+              {t("nav.spot")}
+            </MarketLink>
+            <MarketLink href={`/perps/${marketPath}`} enabled={perpsListed} variant="secondary">
+              {t("nav.perps")}
+            </MarketLink>
           </div>
         </div>
 

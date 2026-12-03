@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { CoinsIcon } from "lucide-react";
 import { usePublicClient } from "wagmi";
 
-import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -41,6 +41,27 @@ function TokenRowIcon({ symbol }: { symbol: string }) {
       className="size-9 shrink-0 rounded-full ring-1 ring-border/60"
       unoptimized
     />
+  );
+}
+
+function TokenSelectHeader() {
+  const { t } = useI18n();
+  return (
+    <div className="border-border/60 bg-brand/5 shrink-0 border-b px-5 pt-5 pb-4 pr-12">
+      <div className="flex items-start gap-3">
+        <div className="bg-brand/15 text-brand ring-brand/20 flex size-11 shrink-0 items-center justify-center rounded-2xl ring-1">
+          <CoinsIcon aria-hidden className="size-5" />
+        </div>
+        <DialogHeader className="min-w-0 flex-1 gap-1.5 text-left sm:place-items-start">
+          <DialogTitle className="text-lg font-semibold tracking-tight">
+            {t("swap.selectToken")}
+          </DialogTitle>
+          <DialogDescription className="text-muted-foreground text-sm leading-relaxed">
+            {t("swap.pickToken")}
+          </DialogDescription>
+        </DialogHeader>
+      </div>
+    </div>
   );
 }
 
@@ -103,8 +124,8 @@ export function Ercs20TokenSelectSheet({
   const listBody = (
     <div
       className={cn(
-        "min-h-48 overflow-y-auto overscroll-contain",
-        "max-h-[min(420px,50vh)] md:max-h-[min(400px,55vh)]"
+        "min-h-24 flex-1 overflow-y-auto overscroll-contain",
+        "max-h-[min(420px,50vh)]"
       )}
     >
       {loading ? (
@@ -155,29 +176,22 @@ export function Ercs20TokenSelectSheet({
           e.preventDefault();
         }}
         className={cn(
-          "flex max-h-[88vh] w-full flex-col gap-0 overflow-hidden rounded-2xl border border-border/60 p-0 shadow-xl",
-          "max-md:inset-x-0 max-md:bottom-0 max-md:top-auto max-md:max-h-[82vh] max-md:max-w-full max-md:translate-x-0 max-md:translate-y-0 max-md:rounded-b-none max-md:rounded-t-3xl max-md:border-x-0 max-md:border-t max-md:border-b-0",
-          "max-md:data-[state=open]:slide-in-from-bottom-6 max-md:data-[state=closed]:slide-out-to-bottom-6",
-          "md:left-1/2 md:top-1/2 md:max-w-md md:-translate-x-1/2 md:-translate-y-1/2 md:data-[state=open]:zoom-in-95 md:data-[state=closed]:zoom-out-95"
+          "flex max-h-[min(90vh,560px)] w-[calc(100%-2rem)] max-w-[calc(100%-2rem)] flex-col gap-0 overflow-hidden p-0",
+          "rounded-2xl ring-1 ring-border/60 sm:max-w-md"
         )}
       >
-        <DialogHeader className="border-border/50 shrink-0 border-b px-4 pt-4 pr-14 pb-3 md:px-5 md:pt-5 md:pb-4">
-          <DialogTitle>{t("swap.selectToken")}</DialogTitle>
-          <DialogDescription className="sr-only">
-            {t("swap.searchTokens")}
-          </DialogDescription>
-        </DialogHeader>
-        <div className="shrink-0 px-4 pt-3 pb-2 md:px-5 md:pt-4">
+        <TokenSelectHeader />
+        <div className="shrink-0 px-5 pt-4">
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t("swap.searchTokens")}
-            className="h-10"
+            className="h-11 rounded-xl"
             autoComplete="off"
             autoCorrect="off"
           />
         </div>
-        {listBody}
+        <div className="pb-3">{listBody}</div>
       </DialogContent>
     </Dialog>
   );

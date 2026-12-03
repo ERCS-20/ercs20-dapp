@@ -301,18 +301,15 @@ export const en = {
     factsTitle: "Token",
     poolReserve: "{symbol} reserve",
     saveSettings: "Save",
+    close: "Close",
     slippageBpsHint: "50 = 0.5%. Maximum 5000 (50%).",
     deadlineHint: "1–1440 minutes.",
     outputEstimate: "Estimated output",
     disconnectedHint: "Connect wallet to swap",
     invalidAmount: "Invalid amount",
-    liquidityTitle: "Liquidity stays in the pool",
+    liquidityHeadline: "No free tokens. Liquidity is revenue.",
     liquidityBody:
       "An ERCS-20 pool is seeded when it is created. You cannot add liquidity, and you cannot remove it.",
-    liquidityTrade:
-      "A buy sends the quote asset into the contract and receives tokens. A sell sends tokens in and receives the quote asset back. Skipping approve is safer.",
-    liquidityFee:
-      "Each swap keeps about 0.2%, which the issuer can withdraw. Trading itself becomes income.",
     liquidityMore: "When the pool is too thin for your size, trade on Spot or Perps.",
   },
   ercs20: {

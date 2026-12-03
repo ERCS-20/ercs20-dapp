@@ -53,7 +53,8 @@ function BarStat({ label, value }: { label: string; value: string }) {
   return (
     <div className="whitespace-nowrap">
       <dt className="text-muted-foreground text-[11px] leading-none">{label}</dt>
-      <dd className="text-foreground mt-1.5 text-[11px] leading-4 font-medium tabular-nums">{value}</dd>
+      <div className="bg-border/80 my-1.5 h-px" aria-hidden />
+      <dd className="text-foreground text-[11px] leading-4 font-medium tabular-nums">{value}</dd>
     </div>
   );
 }
@@ -103,7 +104,7 @@ export function SwapTokenFacts({
 
   return (
     <section
-      className="swap-panel mx-auto hidden w-max max-w-full overflow-x-auto rounded-[28px] border px-5 py-4 lg:block"
+      className="swap-panel mx-auto hidden w-max max-w-full overflow-x-auto rounded-t-none rounded-b-[28px] border px-5 py-4 lg:block"
       aria-label={t("swap.factsTitle")}
     >
       <div className="flex items-center gap-8">
@@ -142,6 +143,7 @@ export function SwapTokenFacts({
             label={t("swap.poolReserve").replace("{symbol}", symbol)}
             value={reservePair ? factBalance(reservePair[0], tokenDecimals) : EMPTY}
           />
+          <FactDivider />
           <BarStat
             label={t("swap.poolReserve").replace("{symbol}", quoteSymbol)}
             value={reservePair ? factBalance(reservePair[1], QUOTE_DECIMALS) : EMPTY}
@@ -151,10 +153,12 @@ export function SwapTokenFacts({
             label={t("ercs20.totalSupply")}
             value={row ? factBalance(row.totalSupply, row.decimals) : EMPTY}
           />
+          <FactDivider />
           <BarStat
             label={t("swap.seedAmount")}
             value={row ? factBalance(row.usdcSeedAmount, QUOTE_DECIMALS) : EMPTY}
           />
+          <FactDivider />
           <BarStat
             label={t("swap.issuePrice")}
             value={row ? issuePriceLabel(row, quoteSymbol) : EMPTY}

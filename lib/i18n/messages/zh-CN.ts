@@ -288,16 +288,14 @@ export const zhCN = {
     factsTitle: "代币信息",
     poolReserve: "{symbol} 储备",
     saveSettings: "保存",
+    close: "关闭",
     slippageBpsHint: "50 = 0.5%，最大 5000（50%）。",
     deadlineHint: "1–1440 分钟。",
     outputEstimate: "预计获得",
     disconnectedHint: "连接钱包以兑换",
     invalidAmount: "金额无效",
-    liquidityTitle: "流动性留在池子里",
+    liquidityHeadline: "没有免费代币。流动性就是收入。",
     liquidityBody: "ERCS-20 的池子在创建时放入流动性。之后不能添加流动性，也不能移除流动性。",
-    liquidityTrade:
-      "买入是把计价资产打进合约、换出代币。卖出是把代币打进去、换回计价资产。没有 approve 更安全。",
-    liquidityFee: "每笔兑换大约留 0.2%，可以提取到发行方。成交本身也能变成收入。",
     liquidityMore: "池子深度不够时，去现货或合约交易。",
   },
   ercs20: {

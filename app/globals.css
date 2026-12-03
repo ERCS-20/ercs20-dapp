@@ -206,7 +206,7 @@
 
   @media (min-width: 1024px) {
     .swap-page-shell {
-      padding-top: 0.75rem;
+      padding-top: 0;
       padding-bottom: 4rem;
     }
 
