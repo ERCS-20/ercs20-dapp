@@ -47,7 +47,7 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
 import { useI18n } from "@/providers/i18n-provider";
 
-const WITHDRAWAL_STATUSES: WithdrawalStatus[] = ["AwaitingClaim", "Success"];
+const WITHDRAWAL_STATUSES: WithdrawalStatus[] = ["AwaitingClaim", "Claimed", "Success"];
 
 type SymbolFilter = string | "all";
 type WithdrawalStatusFilter = WithdrawalStatus | "all";

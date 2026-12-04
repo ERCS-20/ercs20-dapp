@@ -37,7 +37,7 @@ export type DepositRsp = {
 };
 
 /** Mirrors `withdrawals` row (fields exposed to UI). */
-export type WithdrawalStatus = "AwaitingClaim" | "Success";
+export type WithdrawalStatus = "AwaitingClaim" | "Claimed" | "Success";
 
 export type WithdrawalRsp = {
   tokenAddress: string;

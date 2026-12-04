@@ -26,6 +26,8 @@ export function withdrawalStatusLabel(t: (k: string) => string, status: Withdraw
   switch (status) {
     case "AwaitingClaim":
       return t("profile.withdrawalStatusAwaitingClaim");
+    case "Claimed":
+      return t("profile.withdrawalStatusClaimed");
     case "Success":
       return t("profile.withdrawalStatusSuccess");
     default:
@@ -37,6 +39,8 @@ export function withdrawalStatusBadgeClass(status: WithdrawalStatus): string {
   switch (status) {
     case "AwaitingClaim":
       return "border-brand-alt text-brand-alt";
+    case "Claimed":
+      return "border-foreground/40 text-foreground";
     case "Success":
       return "border-brand text-brand";
     default:
