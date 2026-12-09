@@ -159,40 +159,6 @@ export type OrdersCancelHistoryRsp = {
 
 export type OrdersCancelHistoryListRsp = OrdersCancelHistoryRsp[];
 
-/** Mirrors `exchange.orbix.spot.orders.dto.UserBalancesReq`. */
-export type OrdersUserBalanceReq = {
-  userBalancesId: number;
-  tokenAddress: string;
-};
-
-/** Mirrors `exchange.orbix.spot.orders.dto.UserBalancesRsp`. BigInteger → string in JSON. */
-export type OrdersUserBalanceRsp = {
-  /** Ledger id for this token — required for withdraw / cancel routing. */
-  userBalanceId: number | null;
-  balance: ApiBigInt;
-};
-
-/** Mirrors `exchange.orbix.spot.orders.dto.UserBalancesPairReq`. */
-export type OrdersUserBalancesPairReq = {
-  baseUserBalancesId: number;
-  baseTokenAddress: string;
-  quoteUserBalancesId: number;
-  quoteTokenAddress: string;
-};
-
-/**
- * Mirrors `exchange.orbix.spot.orders.dto.UserBalancesPairRsp`. BigInteger → string in JSON.
- * A null balance means that side has no ledger row (not queried). A queried zero stays `0`.
- */
-export type OrdersUserBalancesPairRsp = {
-  /** Ledger id for base token — used as `userBalanceId` when selling. */
-  baseUserBalanceId: number | null;
-  baseBalance: ApiBigInt | null;
-  /** Ledger id for quote token — used as `userBalanceId` when buying. */
-  quoteUserBalanceId: number | null;
-  quoteBalance: ApiBigInt | null;
-};
-
 /** Mirrors `exchange.orbix.spot.orders.dto.UserPairRsp`. */
 export type UserPairRsp = {
   id: number;

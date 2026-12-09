@@ -24,7 +24,8 @@ import { cn } from "@/lib/utils";
 import { useWallet } from "@/hooks/use-wallet";
 import { useAuth } from "@/providers/auth-provider";
 import { useI18n } from "@/providers/i18n-provider";
-import { useOrderSalt, usePairBalances, usePlaceOrder } from "@/services/spot/orders/hooks";
+import { useOrderSalt, usePlaceOrder } from "@/services/spot/orders/hooks";
+import { useSequencerPairBalances } from "@/services/spot/sequencer/hooks";
 
 function sanitizeDecimal(raw: string): string {
   let x = raw.replace(/[^\d.]/g, "");
@@ -101,7 +102,7 @@ export function SpotOrderForm({
     data: pairBalances,
     isLoading: isBalancesLoading,
     isFetching: isBalancesFetching,
-  } = usePairBalances(pair.baseAddress, pair.quoteAddress, {
+  } = useSequencerPairBalances(pair.baseAddress, pair.quoteAddress, {
     enabled: isAuthenticated,
     notifyError: false,
   });

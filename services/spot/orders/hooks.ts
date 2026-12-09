@@ -6,7 +6,7 @@ import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { parsePairCode } from "@/lib/spot/pair-api";
 import { useApiMutation, useApiQuery } from "@/lib/api/hooks";
 import { apiBigIntToString } from "@/lib/utils/coerce-bigint";
-import { addUserPair, applyWithdraw, cancelOrder, deleteUserPair, getOrderSalt, getOrdersUserBalance, getPairBalances, getPairByCode, listOrders, listOrdersCancelHistory, listOrdersTradeHistoryByOrder, listUserPairs, paginationOrdersHistory, paginationOrdersTradeHistory, placeOrder, reorderUserPairs } from "@/services/spot/orders/api";
+import { addUserPair, applyWithdraw, cancelOrder, deleteUserPair, getOrderSalt, getPairByCode, listOrders, listOrdersCancelHistory, listOrdersTradeHistoryByOrder, listUserPairs, paginationOrdersHistory, paginationOrdersTradeHistory, placeOrder, reorderUserPairs } from "@/services/spot/orders/api";
 import type { MarketPairRsp } from "@/services/spot/market/types";
 import type {
   CancelOrderReq,
@@ -20,8 +20,6 @@ import type {
   OrdersTradeHistoryOrderListReq,
   OrdersTradeHistoryPaginationReq,
   OrdersTradeHistoryPaginationRsp,
-  OrdersUserBalanceRsp,
-  OrdersUserBalancesPairRsp,
   PairRsp,
   PlaceOrderReq,
   UserPairAddReq,
@@ -173,63 +171,6 @@ export function useOrdersTradeHistoryPagination(
   });
 }
 
-export function ordersUserBalanceQueryKey(tokenAddress: string) {
-  return ["spot", "orders", "user-balance", tokenAddress.toLowerCase()] as const;
-}
-
-export function ordersPairBalancesQueryKey(
-  baseTokenAddress: string,
-  quoteTokenAddress: string
-) {
-  return [
-    "spot",
-    "orders",
-    "user-balances-pair",
-    baseTokenAddress.toLowerCase(),
-    quoteTokenAddress.toLowerCase(),
-  ] as const;
-}
-
-/** Single-token spot balance (orders service in-memory cache). */
-export function useOrdersUserBalance(
-  tokenAddress: string | undefined,
-  options?: { enabled?: boolean; notifyError?: boolean }
-) {
-  const { enabled = true, notifyError = false } = options ?? {};
-
-  return useApiQuery<OrdersUserBalanceRsp>({
-    queryKey: ordersUserBalanceQueryKey(tokenAddress ?? ""),
-    queryFn: () =>
-      getOrdersUserBalance({
-        tokenAddress: tokenAddress!,
-      }),
-    enabled: enabled && Boolean(tokenAddress),
-    notifyError,
-    staleTime: 30_000,
-  });
-}
-
-/** Pair base/quote spot balances for trading (orders service in-memory cache). */
-export function usePairBalances(
-  baseTokenAddress: string | undefined,
-  quoteTokenAddress: string | undefined,
-  options?: { enabled?: boolean; notifyError?: boolean }
-) {
-  const { enabled = true, notifyError = false } = options ?? {};
-
-  return useApiQuery<OrdersUserBalancesPairRsp>({
-    queryKey: ordersPairBalancesQueryKey(baseTokenAddress ?? "", quoteTokenAddress ?? ""),
-    queryFn: () =>
-      getPairBalances({
-        baseTokenAddress: baseTokenAddress!,
-        quoteTokenAddress: quoteTokenAddress!,
-      }),
-    enabled: enabled && Boolean(baseTokenAddress && quoteTokenAddress),
-    notifyError,
-    staleTime: 30_000,
-  });
-}
-
 export function useApplyWithdraw() {
   const queryClient = useQueryClient();
 
@@ -250,7 +191,7 @@ export function usePlaceOrder() {
     notifyError: false,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["spot", "orders", "open"] });
-      void queryClient.invalidateQueries({ queryKey: ["spot", "orders", "user-balances-pair"] });
+      void queryClient.invalidateQueries({ queryKey: ["spot", "sequencer", "user-balances-pair"] });
     },
   });
 }
@@ -325,8 +266,8 @@ export function useCancelOrder() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["spot", "orders", "open"] });
       void queryClient.invalidateQueries({ queryKey: ["spot", "orders", "history"] });
-      void queryClient.invalidateQueries({ queryKey: ["spot", "orders", "user-balances-pair"] });
-      void queryClient.invalidateQueries({ queryKey: ["spot", "orders", "user-balance"] });
+      void queryClient.invalidateQueries({ queryKey: ["spot", "sequencer", "user-balances-pair"] });
+      void queryClient.invalidateQueries({ queryKey: ["spot", "sequencer", "user-balance"] });
     },
   });
 }

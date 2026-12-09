@@ -29,7 +29,8 @@ import { getTokenIconSrc } from "@/lib/tokens/icon-path";
 import { resolveSpotBalanceTokenAddress } from "@/lib/tokens/spot-balance-token";
 import { useErcs20Pagination } from "@/services/swap/hooks";
 import type { Ercs20Rsp } from "@/services/swap/types";
-import { useApplyWithdraw, useOrderSalt, useOrdersUserBalance } from "@/services/spot/orders/hooks";
+import { useApplyWithdraw, useOrderSalt } from "@/services/spot/orders/hooks";
+import { useSequencerUserBalance } from "@/services/spot/sequencer/hooks";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
 import { useI18n } from "@/providers/i18n-provider";
@@ -88,7 +89,7 @@ export function ProfileSpotWithdrawView() {
     isLoading: isSpotBalanceLoading,
     isFetching: isSpotBalanceFetching,
     refetch: refetchSpotBalance,
-  } = useOrdersUserBalance(spotBalanceTokenAddress, { enabled: isAuthenticated });
+  } = useSequencerUserBalance(spotBalanceTokenAddress, { enabled: isAuthenticated });
 
   useEffect(() => {
     if (isAuthenticated && spotBalanceTokenAddress) {

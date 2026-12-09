@@ -28,7 +28,8 @@ import { cn } from "@/lib/utils";
 import { useWallet } from "@/hooks/use-wallet";
 import { useAuth } from "@/providers/auth-provider";
 import { useI18n } from "@/providers/i18n-provider";
-import { getOrderSalt, getOrdersUserBalance, getPairByCode } from "@/services/spot/orders/api";
+import { getOrderSalt, getPairByCode } from "@/services/spot/orders/api";
+import { getSequencerUserBalance } from "@/services/spot/sequencer/api";
 import {
   SpotOrderDetailDialog,
   type OrderDetailTarget,
@@ -208,7 +209,7 @@ function OpenOrdersTable({
       const tokenAddress =
         row.side === "buy" ? pair.quoteTokenAddress : pair.baseTokenAddress;
 
-      const balanceRsp = await getOrdersUserBalance({ tokenAddress });
+      const balanceRsp = await getSequencerUserBalance({ tokenAddress });
       if (balanceRsp.userBalanceId == null) {
         toast.error(t("spot.cancelFailed"));
         return;
