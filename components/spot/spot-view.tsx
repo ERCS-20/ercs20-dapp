@@ -25,6 +25,7 @@ import { cn } from "@/lib/utils";
 import { useI18n } from "@/providers/i18n-provider";
 import { useSpotTickerStats } from "@/services/spot/market/hooks";
 import { usePairByCode } from "@/services/spot/orders/hooks";
+import { useOrbixUserPipe } from "@/services/ws/hooks";
 
 type MobilePanel = "chart" | "book" | "trade" | "orders";
 
@@ -51,6 +52,7 @@ export function SpotView({
   const { t } = useI18n();
   const router = useRouter();
   const configured = isSwapEnvConfigured();
+  useOrbixUserPipe("spot");
 
   const defaultPath = getSpotDefaultPairPath();
   const currentPath = `${token0.toLowerCase()}/${token1.toLowerCase()}`;

@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 
 import { Toaster } from "@/components/ui/sonner";
 import { WrongNetworkGateProvider } from "@/components/wallet/wrong-network-gate";
+import { OrbixWsSync } from "@/components/ws/orbix-ws-sync";
 import { AuthProvider } from "@/providers/auth-provider";
 import { I18nProvider } from "@/providers/i18n-provider";
 import { ThemeProvider } from "@/providers/theme-provider";
@@ -26,6 +27,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
       <I18nProvider>
         <Web3Provider>
           <AuthProvider>
+            <OrbixWsSync />
             <WrongNetworkGateProvider>
               {children}
             </WrongNetworkGateProvider>

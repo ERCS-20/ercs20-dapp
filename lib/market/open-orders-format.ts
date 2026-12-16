@@ -41,14 +41,14 @@ export function formatOrderQuantity(raw: ApiBigInt): number {
 
 /**
  * Filled base quantity by side.
- * BUY: filledTakerAmount (taker = base); SELL: filledMakerAmount (maker = base).
+ * BUY: matchedTakerAmount (taker = base); SELL: matchedMakerAmount (maker = base).
  */
 export function orderFilledBaseQuantity(
   side: number,
-  filledMakerAmount: ApiBigInt,
-  filledTakerAmount: ApiBigInt
+  matchedMakerAmount: ApiBigInt,
+  matchedTakerAmount: ApiBigInt
 ): number {
-  const raw = side === ORDER_SIDE_BUY ? filledTakerAmount : filledMakerAmount;
+  const raw = side === ORDER_SIDE_BUY ? matchedTakerAmount : matchedMakerAmount;
   return formatOrderQuantity(raw);
 }
 
@@ -62,17 +62,17 @@ export function formatOrderFee(raw: ApiBigInt): number {
 }
 
 /**
- * Average fill price from filled maker/taker amounts (mirrors backend `Price.calculateEnginePrice`).
- * BUY: quote/base = filledMaker / filledTaker; SELL: quote/base = filledTaker / filledMaker.
+ * Average fill price from matched maker/taker amounts (mirrors backend `Price.calculateEnginePrice`).
+ * BUY: quote/base = matchedMaker / matchedTaker; SELL: quote/base = matchedTaker / matchedMaker.
  */
 export function orderAveragePrice(
   side: number,
-  filledMakerAmount: ApiBigInt,
-  filledTakerAmount: ApiBigInt,
+  matchedMakerAmount: ApiBigInt,
+  matchedTakerAmount: ApiBigInt,
   enginePriceDecimal: number
 ): number | null {
-  const filledMaker = parseApiBigInt(filledMakerAmount) ?? BigInt(0);
-  const filledTaker = parseApiBigInt(filledTakerAmount) ?? BigInt(0);
+  const filledMaker = parseApiBigInt(matchedMakerAmount) ?? BigInt(0);
+  const filledTaker = parseApiBigInt(matchedTakerAmount) ?? BigInt(0);
   if (filledMaker <= BigInt(0) || filledTaker <= BigInt(0)) return null;
 
   const numerator = side === ORDER_SIDE_BUY ? filledMaker : filledTaker;
@@ -144,7 +144,7 @@ export function ordersRspToOpenOrderRow(order: OrdersRsp): OpenOrderRow {
     price,
     quantity,
     total: price * quantity,
-    fillPercent: orderFillPercent(order.filledMakerAmount, order.makerAmount),
+    fillPercent: orderFillPercent(order.matchedMakerAmount, order.makerAmount),
     status: order.status,
     enginePriceDecimal: order.enginePriceDecimal,
   };
@@ -161,7 +161,7 @@ export type OrderHistoryRow = {
   price: number;
   averagePrice: number | null;
   quantity: number;
-  /** Filled base qty: buy ← filledTaker, sell ← filledMaker. */
+  /** Filled base qty: buy ← matchedTaker, sell ← matchedMaker. */
   filledQuantity: number;
   /** Order quote notional: price × quantity. */
   total: number | null;
@@ -182,15 +182,15 @@ export function ordersHistoryRspToRow(order: OrdersHistoryRsp): OrderHistoryRow 
   const price = enginePriceToNumber(order.enginePrice, order.enginePriceDecimal);
   const averagePrice = orderAveragePrice(
     order.side,
-    order.filledMakerAmount,
-    order.filledTakerAmount,
+    order.matchedMakerAmount,
+    order.matchedTakerAmount,
     order.enginePriceDecimal
   );
   const quantity = formatOrderQuantity(order.quantity);
   const filledQuantity = orderFilledBaseQuantity(
     order.side,
-    order.filledMakerAmount,
-    order.filledTakerAmount
+    order.matchedMakerAmount,
+    order.matchedTakerAmount
   );
   return {
     orderId: String(order.id),

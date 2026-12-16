@@ -106,6 +106,7 @@ export type MarketWsChannel =
 
 export type MarketWsClientMessage = {
   op: "ping" | "subscribe" | "unsubscribe";
+  module?: "spot" | "perps";
   channel?: MarketWsChannel;
   /** Required for kline / orderbook / trade; omit for `pairs`. */
   pairId?: number;
@@ -113,15 +114,17 @@ export type MarketWsClientMessage = {
 };
 
 export type MarketWsControlMessage = {
-  op: "pong" | "error";
+  op: "pong" | "error" | "auth" | "logout";
   code?: string;
   message?: string;
+  userId?: number;
 };
 
 export type MarketWsPushMessage = {
+  module?: "spot" | "perps" | "swap" | "pools";
   channel: MarketWsChannel;
-  /** Business pairId; for `pairs` channel this is always `0` (unused). */
-  pairId: number;
+  /** Business pairId; `pairs` may be `null`. */
+  pairId: number | null;
   /** Present on older envelopes; newer channels carry sequence inside `data`. */
   sequence?: number;
   data: unknown;

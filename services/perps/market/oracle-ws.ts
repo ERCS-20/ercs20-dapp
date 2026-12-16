@@ -92,16 +92,17 @@ export function usePerpsOracleWs(pairIds: readonly number[], enabled = true) {
     const wanted = new Set(ids);
 
     const onMessage: MarketWsMessageHandler = (msg) => {
-      if (!("channel" in msg) || !wanted.has(msg.pairId)) return;
+      if (!("channel" in msg) || msg.pairId == null || !wanted.has(msg.pairId)) return;
+      const pairId = msg.pairId;
       if (msg.channel === "mark") {
-        applyMark(msg.pairId, msg.data);
+        applyMark(pairId, msg.data);
         return;
       }
       if (msg.channel === "fundingRate") {
-        applyFundingRate(queryClient, msg.pairId, msg.data);
+        applyFundingRate(queryClient, pairId, msg.data);
         return;
       }
-      if (msg.channel === "fundingIndex") applyFundingIndex(msg.pairId, msg.data);
+      if (msg.channel === "fundingIndex") applyFundingIndex(pairId, msg.data);
     };
 
     const offMessage = perpsMarketWs.addHandler(onMessage);

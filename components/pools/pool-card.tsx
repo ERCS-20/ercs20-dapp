@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { STAKE_SYMBOL, type PreviewPool } from "@/components/pools/preview-pools";
+import { STAKE_SYMBOL, type PoolCardModel } from "@/lib/pools/pool-card-model";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/providers/i18n-provider";
 
@@ -78,7 +78,7 @@ function AmountField({
   );
 }
 
-function PoolCardHeader({ pool }: { pool: PreviewPool }) {
+function PoolCardHeader({ pool }: { pool: PoolCardModel }) {
   const { t } = useI18n();
 
   return (
@@ -106,12 +106,12 @@ function PoolCardHeader({ pool }: { pool: PreviewPool }) {
   );
 }
 
-export function PoolCard({ pool }: { pool: PreviewPool }) {
+export function PoolCard({ pool }: { pool: PoolCardModel }) {
   const { t } = useI18n();
   const [mode, setMode] = useState<"stake" | "unstake">("stake");
   const [amount, setAmount] = useState("");
   const staking = mode === "stake";
-  const apr = pool.apr == null ? t("poolsPage.infinity") : `${pool.apr}%`;
+  const apr = pool.apr == null ? "—" : `${pool.apr}%`;
   const actionDisabled = staking ? !pool.open : !pool.canUnstake;
 
   return (

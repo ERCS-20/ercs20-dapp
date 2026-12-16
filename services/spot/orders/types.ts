@@ -82,8 +82,8 @@ export type OrdersRsp = {
   enginePriceDecimal: number;
   quantity: ApiBigInt;
   side: number;
-  filledMakerAmount: ApiBigInt;
-  filledTakerAmount: ApiBigInt;
+  matchedMakerAmount: ApiBigInt;
+  matchedTakerAmount: ApiBigInt;
   fee: ApiBigInt;
   status: string;
   /** Unix epoch milliseconds. */

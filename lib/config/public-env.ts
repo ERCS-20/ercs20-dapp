@@ -42,17 +42,10 @@ export const publicEnv = {
   /** Global REST prefix, e.g. `/api/v1`. Overridable via env. */
   apiPathPrefix: process.env.NEXT_PUBLIC_API_PATH_PREFIX ?? "",
   /**
-   * Spot market WebSocket (native), e.g. `ws://127.0.0.1:8610/ws/market`.
-   * Empty → live market WS disabled.
+   * Unified Orbix WebSocket (`/ws`), e.g. `ws://127.0.0.1:12810/ws`.
+   * Empty → live market / user WS disabled.
    */
-  spotMarketWsUrl: process.env.NEXT_PUBLIC_SPOT_MARKET_WS_URL ?? "",
-  /** Perps market WebSocket (native). Empty → live market WS disabled. */
-  perpsMarketWsUrl: process.env.NEXT_PUBLIC_PERPS_MARKET_WS_URL ?? "",
-  /**
-   * Swap market WebSocket (native), e.g. `ws://127.0.0.1:13810/ws/market`.
-   * Empty → live reserve / prev-close updates disabled.
-   */
-  swapMarketWsUrl: process.env.NEXT_PUBLIC_SWAP_MARKET_WS_URL ?? "",
+  wsUrl: process.env.NEXT_PUBLIC_WS_URL ?? "",
 } as const;
 
 /** Default ERC-20 / spot / perps amount decimals (`NEXT_PUBLIC_DEFAULT_DECIMALS`, default 18). */
@@ -72,19 +65,9 @@ export function getApiPathPrefix(): string {
   return withLeading.replace(/\/$/, "");
 }
 
-/** Spot market WS URL, or empty when unset. */
-export function getSpotMarketWsUrl(): string {
-  return publicEnv.spotMarketWsUrl.trim().replace(/\/$/, "");
-}
-
-/** Perps market WS URL, or empty when unset. */
-export function getPerpsMarketWsUrl(): string {
-  return publicEnv.perpsMarketWsUrl.trim().replace(/\/$/, "");
-}
-
-/** Swap market WS URL, or empty when unset. */
-export function getSwapMarketWsUrl(): string {
-  return publicEnv.swapMarketWsUrl.trim().replace(/\/$/, "");
+/** Unified Orbix WS URL, or empty when unset. */
+export function getWsUrl(): string {
+  return publicEnv.wsUrl.trim().replace(/\/$/, "");
 }
 
 export function getExplorerTxUrl(txHash: string): string | null {

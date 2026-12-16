@@ -26,7 +26,8 @@ export type Ercs20Rsp = {
    * `usdcReserve * 10^18 / tokenReserve`.
    */
   prevClose?: ApiBigInt | null;
-  pairCreatedAt?: string | null;
+  /** Pair creation time (epoch ms or ISO string). */
+  pairCreatedAt?: number | string | null;
   spotListed?: boolean | null;
   perpsListed?: boolean | null;
 };

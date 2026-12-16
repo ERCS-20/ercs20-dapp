@@ -8,6 +8,14 @@ import { quotePerTokenFromReserves } from "@/lib/swap/pool-price";
 import { getTokenIconSrc } from "@/lib/tokens/icon-path";
 import { parseApiBigInt, type ApiBigInt } from "@/lib/utils/coerce-bigint";
 import { formatBalance } from "@/lib/utils/format/balance";
+import { formatPercentChange, formatSubscriptPrice } from "@/lib/utils/price";
+import { cn } from "@/lib/utils";
+import { useI18n } from "@/providers/i18n-provider";
+import { useErcs20Meta, useSwapMarketWs } from "@/services/swap/hooks";
+import type { Ercs20Rsp } from "@/services/swap/types";
+
+const EMPTY = "—";
+const QUOTE_DECIMALS = 18;
 
 function factBalance(raw: ApiBigInt, decimals: number): string {
   const parsed = parseApiBigInt(raw);
@@ -17,14 +25,19 @@ function factBalance(raw: ApiBigInt, decimals: number): string {
   const digits = Math.abs(n) >= 1000 ? 1 : 4;
   return n.toLocaleString(undefined, { maximumFractionDigits: digits });
 }
-import { formatPercentChange, formatSubscriptPrice } from "@/lib/utils/price";
-import { cn } from "@/lib/utils";
-import { useI18n } from "@/providers/i18n-provider";
-import { useErcs20Meta, useSwapMarketWs } from "@/services/swap/hooks";
-import type { Ercs20Rsp } from "@/services/swap/types";
 
-const EMPTY = "—";
-const QUOTE_DECIMALS = 18;
+function pairCreatedLabel(value: Ercs20Rsp["pairCreatedAt"]): string {
+  if (value == null || value === "") return EMPTY;
+  const d =
+    typeof value === "number"
+      ? new Date(value)
+      : /^\d+$/.test(value.trim())
+        ? new Date(Number(value))
+        : new Date(value);
+  if (Number.isNaN(d.getTime())) return EMPTY;
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
 
 function issuePriceLabel(row: Ercs20Rsp, quoteSymbol: string): string {
   const supply = parseApiBigInt(row.totalSupply);
@@ -155,8 +168,8 @@ export function SwapTokenFacts({
           />
           <FactDivider />
           <BarStat
-            label={t("swap.seedAmount")}
-            value={row ? factBalance(row.usdcSeedAmount, QUOTE_DECIMALS) : EMPTY}
+            label={t("swap.pairCreatedAt")}
+            value={row ? pairCreatedLabel(row.pairCreatedAt) : EMPTY}
           />
           <FactDivider />
           <BarStat

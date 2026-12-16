@@ -656,7 +656,10 @@ export function SwapCard() {
             }
             className={cn(
               "mt-5 h-12 w-full rounded-2xl border-0 text-base font-semibold shadow-md",
-              "disabled:pointer-events-none disabled:cursor-not-allowed disabled:!bg-[var(--primary)] disabled:!text-[var(--primary-foreground)] disabled:!opacity-100 disabled:brightness-[0.88] disabled:saturate-[0.92] disabled:shadow-none"
+              "disabled:pointer-events-none disabled:cursor-not-allowed disabled:!opacity-100 disabled:shadow-none",
+              buyMode
+                ? "bg-brand hover:bg-brand/90 text-brand-on disabled:!bg-brand disabled:!text-brand-on"
+                : "bg-brand-alt hover:bg-brand-alt/90 text-brand-alt-on disabled:!bg-brand-alt disabled:!text-brand-alt-on"
             )}
             onClick={handleSwap}
           >
