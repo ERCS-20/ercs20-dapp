@@ -1,10 +1,14 @@
+import { formatUnits } from "viem";
+
 import { computePoolEarned } from "@/lib/pools/earned";
 import type { PoolCardModel, PoolMarket } from "@/lib/pools/pool-card-model";
-import { parseApiBigInt } from "@/lib/utils/coerce-bigint";
+import { minerVaultFees } from "@/lib/pools/vault-fees";
+import { parseApiBigInt, type ApiBigInt } from "@/lib/utils/coerce-bigint";
 import { formatBalance } from "@/lib/utils/format/balance";
 import type { PoolsRsp } from "@/services/pools/types";
 
 const YES = "Y";
+const APR_DECIMALS = 18;
 
 function asMarket(value: string): PoolMarket {
   return value === "perps" ? "perps" : "spot";
@@ -14,9 +18,29 @@ function isOpen(pool: PoolsRsp): boolean {
   return pool.enabled === YES && pool.paused !== YES;
 }
 
+/** Backend `apr` is annual rate × 1e18 → display percent string (no `%`). */
+function formatApr(apr: ApiBigInt | null | undefined): string | null {
+  const raw = parseApiBigInt(apr);
+  if (raw == null || raw <= BigInt(0)) return null;
+  const percent = formatUnits(raw * BigInt(100), APR_DECIMALS);
+  const n = Number(percent);
+  if (!Number.isFinite(n)) return percent;
+  return n.toLocaleString(undefined, {
+    maximumFractionDigits: 2,
+    minimumFractionDigits: 0,
+  });
+}
+
+function resolveEarned(pool: PoolsRsp): bigint {
+  if (pool.clientEarned != null) {
+    return parseApiBigInt(pool.clientEarned) ?? BigInt(0);
+  }
+  return computePoolEarned(pool.staked, pool.accPerShare, pool.debt);
+}
+
 /**
- * Map list row → card model. APR left unset (spot/perps both deferred).
- * `balanceLabel` is the shared wallet OBX display string.
+ * Map list row → card model.
+ * Rewards = vaultFees/2; My rewards = earned (or WS-boosted `clientEarned`).
  */
 export function mapPoolsRspToCard(
   pool: PoolsRsp,
@@ -25,8 +49,8 @@ export function mapPoolsRspToCard(
 ): PoolCardModel {
   const rewardDecimals = Number.isFinite(pool.decimals) ? pool.decimals : 18;
   const stakedRaw = parseApiBigInt(pool.staked) ?? BigInt(0);
-  const earned = computePoolEarned(pool.staked, pool.accPerShare, pool.debt);
-  const feeHour = parseApiBigInt(pool.feeHourAmount) ?? BigInt(0);
+  const earned = resolveEarned(pool);
+  const rewardsRaw = minerVaultFees(pool.vaultFees);
   const totalStaked = parseApiBigInt(pool.totalStaked) ?? BigInt(0);
 
   return {
@@ -36,8 +60,8 @@ export function mapPoolsRspToCard(
     rewardTokenAddress: pool.rewardTokenAddress,
     symbol: pool.symbol,
     name: pool.name,
-    apr: null,
-    rewards: formatBalance(feeHour.toString(), rewardDecimals),
+    apr: formatApr(pool.apr),
+    rewards: formatBalance(rewardsRaw.toString(), rewardDecimals),
     staked: formatBalance(totalStaked.toString(), stakeDecimals),
     open: isOpen(pool),
     stakedByMe: stakedRaw > BigInt(0),

@@ -29,7 +29,7 @@ import {
 import { formatBalance } from "@/lib/utils/format/balance";
 import defaultTokenList from "@/lib/tokens/ercs20-default-list.json";
 import { useI18n } from "@/providers/i18n-provider";
-import { usePoolsPagination } from "@/services/pools/hooks";
+import { usePoolsPagination, usePoolsVaultFeesWs } from "@/services/pools/hooks";
 import type { PoolsListReq } from "@/services/pools/types";
 
 const obxTokenMeta = (
@@ -111,6 +111,8 @@ export function PoolsView() {
   }, [market, enabledOnly, stakedOnly, symbol, address]);
 
   const listEnabled = !stakedOnly || Boolean(address);
+
+  usePoolsVaultFeesWs(true);
 
   const {
     data,

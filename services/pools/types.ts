@@ -29,9 +29,15 @@ export type PoolsRsp = {
   vaultFees?: ApiBigInt | null;
   totalStaked?: ApiBigInt | null;
   accPerShare?: ApiBigInt | null;
-  feeHourAmount?: ApiBigInt | null;
+  /** Annual rate × 1e18 (backend-computed). */
+  apr?: ApiBigInt | null;
   staked?: ApiBigInt | null;
   debt?: ApiBigInt | null;
+  /**
+   * Client-only optimistic pending reward after `vaultFees` WS deltas.
+   * Cleared on REST refetch. When set, UI prefers this over `accPerShare` math.
+   */
+  clientEarned?: ApiBigInt | null;
 };
 
 export type PoolsPaginationReq = PaginationCondition<PoolsListReq>;

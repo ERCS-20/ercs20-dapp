@@ -11,7 +11,7 @@ export type PoolCardModel = {
   rewardTokenAddress?: string;
   symbol: string;
   name: string;
-  /** `null` while APR is deferred (no OBX price). */
+  /** Display percent without `%` suffix; `null` when unavailable. */
   apr: string | null;
   rewards: string;
   staked: string;
