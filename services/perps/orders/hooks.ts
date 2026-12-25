@@ -471,7 +471,7 @@ export function useAddUserPair() {
     onSuccess: (data) => {
       queryClient.setQueryData(userPairsQueryKey(), data);
       void queryClient.invalidateQueries({
-        queryKey: ["perps", "market", "pairs", "user-pairs"],
+        queryKey: ["perps", "market", "pairs", "ids"],
       });
     },
   });
@@ -485,7 +485,7 @@ export function useDeleteUserPair() {
     onSuccess: (data) => {
       queryClient.setQueryData(userPairsQueryKey(), data);
       void queryClient.invalidateQueries({
-        queryKey: ["perps", "market", "pairs", "user-pairs"],
+        queryKey: ["perps", "market", "pairs", "ids"],
       });
     },
   });
@@ -499,7 +499,7 @@ export function useReorderUserPairs() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: userPairsQueryKey() });
       void queryClient.invalidateQueries({
-        queryKey: ["perps", "market", "pairs", "user-pairs"],
+        queryKey: ["perps", "market", "pairs", "ids"],
       });
     },
   });

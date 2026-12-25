@@ -18,7 +18,7 @@ export type MarketPairsPaginationReq = PaginationCondition<Record<string, never>
 
 export type MarketPairsPaginationRsp = PaginationRepertory<MarketPairRsp>;
 
-export type MarketPairsUserReq = {
+export type MarketPairsIdsReq = {
   pairIds: number[];
 };
 

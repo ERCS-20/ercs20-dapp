@@ -12,7 +12,7 @@ import {
 } from "@/lib/market/market-ticker-stats";
 import {
   applyPairPricesToPagination,
-  applyPairPricesToUserPairs,
+  applyPairPricesToPairsRsp,
   isMarketWsPairPriceList,
 } from "@/lib/market/pairs-price-merge";
 import { isMarketKlineBar, mergeWsKlineBar } from "@/lib/market/kline-merge";
@@ -21,7 +21,7 @@ import {
   getMarketOrderBook,
   listKlines,
   listMarketTrades,
-  listMarketUserPairs,
+  listMarketPairsByIds,
   paginationMarketPairs,
 } from "@/services/spot/market/api";
 import type {
@@ -50,8 +50,8 @@ export function marketPairsPaginationQueryKeyPrefix() {
   return ["spot", "market", "pairs", "pagination"] as const;
 }
 
-export function marketPairsUserPairsQueryKeyPrefix() {
-  return ["spot", "market", "pairs", "user-pairs"] as const;
+export function marketPairsIdsQueryKeyPrefix() {
+  return ["spot", "market", "pairs", "ids"] as const;
 }
 
 export function useMarketPairsPagination(
@@ -69,8 +69,8 @@ export function useMarketPairsPagination(
   });
 }
 
-/** POST /market/store/pairs/user-pairs — market quotes for a user's pair ids. */
-export function useMarketUserPairs(
+/** POST /market/store/pairs/ids — market quotes for a list of pair ids. */
+export function useMarketPairsByIds(
   pairIds: number[] | undefined,
   options?: { enabled?: boolean; notifyError?: boolean }
 ) {
@@ -78,8 +78,8 @@ export function useMarketUserPairs(
   const ids = pairIds ?? [];
 
   return useApiQuery<MarketPairsRsp>({
-    queryKey: [...marketPairsUserPairsQueryKeyPrefix(), ids],
-    queryFn: () => listMarketUserPairs({ pairIds: ids }),
+    queryKey: [...marketPairsIdsQueryKeyPrefix(), ids],
+    queryFn: () => listMarketPairsByIds({ pairIds: ids }),
     enabled: enabled && ids.length > 0,
     notifyError,
     staleTime: 15_000,
@@ -88,7 +88,7 @@ export function useMarketUserPairs(
 
 /**
  * After REST pairs pagination: subscribe global `pairs` WS and patch
- * open/close into pagination + user-pairs React Query caches.
+ * open/close into pagination + ids React Query caches.
  */
 export function useMarketPairsWs(options?: { enabled?: boolean }) {
   const { enabled = true } = options ?? {};
@@ -107,8 +107,8 @@ export function useMarketPairsWs(options?: { enabled?: boolean }) {
         (old) => applyPairPricesToPagination(old, updates)
       );
       queryClient.setQueriesData<MarketPairsRsp>(
-        { queryKey: marketPairsUserPairsQueryKeyPrefix() },
-        (old) => applyPairPricesToUserPairs(old, updates)
+        { queryKey: marketPairsIdsQueryKeyPrefix() },
+        (old) => applyPairPricesToPairsRsp(old, updates)
       );
     };
 

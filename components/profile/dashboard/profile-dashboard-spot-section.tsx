@@ -1,7 +1,8 @@
 "use client";
 
-import { dashboardSpotPreview } from "@/components/profile/dashboard/profile-dashboard-preview";
-import { ProfileDashboardSectionHeader } from "@/components/profile/dashboard/profile-dashboard-section-header";
+import { LineChartIcon } from "lucide-react";
+
+import { formatDashboardAssetAmount } from "@/components/profile/dashboard/profile-dashboard-balances";
 import { ProfileDashboardTokenIcon } from "@/components/profile/dashboard/profile-dashboard-token-icon";
 import {
   Table,
@@ -11,20 +12,31 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { ProfileRoutes } from "@/lib/profile/routes";
 import { shortTokenAddress } from "@/lib/utils/format/address";
 import { cn } from "@/lib/utils";
+import { useUserBalancesList } from "@/services/spot/accounts/hooks";
+import type { UserBalancesRsp } from "@/services/spot/accounts/types";
+import { useAuth } from "@/providers/auth-provider";
 import { useI18n } from "@/providers/i18n-provider";
 
 const dashboardTableClass =
   "w-full [&_thead_th]:h-9 [&_thead_th]:px-0 [&_thead_th]:align-middle [&_thead_th]:text-xs [&_thead_th]:font-normal [&_tbody_tr]:h-[4.5rem] [&_tbody_td]:px-0 [&_tbody_td]:py-3 [&_tbody_td]:align-middle";
 
-type SpotPreviewAsset = {
+type SpotAssetRow = {
   symbol: string;
   tokenAddress: string;
   available: string;
   frozen: string;
 };
+
+function toSpotAssetRow(row: UserBalancesRsp): SpotAssetRow {
+  return {
+    symbol: row.symbol,
+    tokenAddress: row.tokenAddress,
+    available: formatDashboardAssetAmount(row.availableBalance),
+    frozen: formatDashboardAssetAmount(row.frozenBalance),
+  };
+}
 
 function SpotPreviewHeader() {
   const { t } = useI18n();
@@ -75,7 +87,7 @@ function SpotAmount({
   );
 }
 
-function SpotPreviewRow({ symbol, tokenAddress, available, frozen }: SpotPreviewAsset) {
+function SpotPreviewRow({ symbol, tokenAddress, available, frozen }: SpotAssetRow) {
   return (
     <TableRow className="hover:bg-muted/40">
       <TableCell>
@@ -91,7 +103,7 @@ function SpotPreviewRow({ symbol, tokenAddress, available, frozen }: SpotPreview
   );
 }
 
-function SpotPreviewMobileRow({ symbol, tokenAddress, available, frozen }: SpotPreviewAsset) {
+function SpotPreviewMobileRow({ symbol, tokenAddress, available, frozen }: SpotAssetRow) {
   const { t } = useI18n();
 
   return (
@@ -113,30 +125,63 @@ function SpotPreviewMobileRow({ symbol, tokenAddress, available, frozen }: SpotP
   );
 }
 
+function SpotListStatus({ message }: { message: string }) {
+  return (
+    <p className="text-muted-foreground py-8 text-center text-sm">{message}</p>
+  );
+}
+
 export function ProfileDashboardSpotSection() {
   const { t } = useI18n();
+  const { authReady, isAuthenticated } = useAuth();
+  const { data, isLoading, isError } = useUserBalancesList({ enabled: isAuthenticated });
+  const pending = !authReady || (isAuthenticated && isLoading);
+  const rows = (data ?? []).map(toSpotAssetRow);
+  const emptyMessage =
+    authReady && !isAuthenticated ? t("profile.notConnected") : t("profile.emptySpotBalances");
+  const showRows = isAuthenticated && !pending && !isError && rows.length > 0;
+  const showEmpty = !pending && !showRows;
 
   return (
     <section className="border-border/60 rounded-2xl border px-4 py-4 sm:px-5">
-      <ProfileDashboardSectionHeader
-        title={t("profile.spotAccounts")}
-        depositHref={ProfileRoutes.deposit}
-        withdrawHref={ProfileRoutes.withdraw}
-      />
+      <h2 className="text-foreground flex items-center gap-2 text-base font-medium">
+        <LineChartIcon className="text-muted-foreground size-4" aria-hidden />
+        {t("profile.spotAccounts")}
+      </h2>
       <div className="mt-3 hidden md:block">
         <Table className={dashboardTableClass}>
           <SpotPreviewHeader />
           <TableBody>
-            {dashboardSpotPreview.map((row) => (
-              <SpotPreviewRow key={row.symbol} {...row} />
-            ))}
+            {pending ? (
+              <TableRow className="hover:bg-transparent">
+                <TableCell colSpan={3} className="text-muted-foreground h-24 text-center text-sm">
+                  {t("swap.loading")}
+                </TableCell>
+              </TableRow>
+            ) : showRows ? (
+              rows.map((row) => (
+                <SpotPreviewRow key={`${row.tokenAddress}-${row.symbol}`} {...row} />
+              ))
+            ) : (
+              <TableRow className="hover:bg-transparent">
+                <TableCell colSpan={3} className="text-muted-foreground h-24 text-center text-sm">
+                  {emptyMessage}
+                </TableCell>
+              </TableRow>
+            )}
           </TableBody>
         </Table>
       </div>
       <div className="mt-1 md:hidden">
-        {dashboardSpotPreview.map((row) => (
-          <SpotPreviewMobileRow key={row.symbol} {...row} />
-        ))}
+        {pending ? (
+          <SpotListStatus message={t("swap.loading")} />
+        ) : showRows ? (
+          rows.map((row) => (
+            <SpotPreviewMobileRow key={`${row.tokenAddress}-${row.symbol}`} {...row} />
+          ))
+        ) : showEmpty ? (
+          <SpotListStatus message={emptyMessage} />
+        ) : null}
       </div>
     </section>
   );

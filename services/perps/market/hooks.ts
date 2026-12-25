@@ -13,7 +13,7 @@ import {
 } from "@/lib/market/market-ticker-stats";
 import {
   applyPairPricesToPagination,
-  applyPairPricesToUserPairs,
+  applyPairPricesToPairsRsp,
   isMarketWsPairPriceList,
 } from "@/lib/market/pairs-price-merge";
 import { isMarketKlineBar, mergeWsKlineBar } from "@/lib/market/kline-merge";
@@ -23,7 +23,7 @@ import {
   getMarketOrderBook,
   listKlines,
   listMarketTrades,
-  listMarketUserPairs,
+  listMarketPairsByIds,
   paginationMarketPairs,
 } from "@/services/perps/market/api";
 import {
@@ -66,8 +66,8 @@ export function marketPairsPaginationQueryKeyPrefix() {
   return ["perps", "market", "pairs", "pagination"] as const;
 }
 
-export function marketPairsUserPairsQueryKeyPrefix() {
-  return ["perps", "market", "pairs", "user-pairs"] as const;
+export function marketPairsIdsQueryKeyPrefix() {
+  return ["perps", "market", "pairs", "ids"] as const;
 }
 
 export function marketPairsPositionsQueryKeyPrefix() {
@@ -89,8 +89,8 @@ export function useMarketPairsPagination(
   });
 }
 
-/** POST /market/store/pairs/user-pairs — market quotes for a user's pair ids. */
-export function useMarketUserPairs(
+/** POST /market/store/pairs/ids — market quotes for a list of pair ids. */
+export function useMarketPairsByIds(
   pairIds: number[] | undefined,
   options?: { enabled?: boolean; notifyError?: boolean }
 ) {
@@ -98,8 +98,8 @@ export function useMarketUserPairs(
   const ids = pairIds ?? [];
 
   return useApiQuery<MarketPairsRsp>({
-    queryKey: [...marketPairsUserPairsQueryKeyPrefix(), ids],
-    queryFn: () => listMarketUserPairs({ pairIds: ids }),
+    queryKey: [...marketPairsIdsQueryKeyPrefix(), ids],
+    queryFn: () => listMarketPairsByIds({ pairIds: ids }),
     enabled: enabled && ids.length > 0,
     notifyError,
     staleTime: 15_000,
@@ -107,7 +107,7 @@ export function useMarketUserPairs(
 }
 
 /**
- * POST /market/store/pairs/user-pairs — `close` for open position pair ids.
+ * POST /market/store/pairs/ids — `close` for open position pair ids.
  * One fetch per id set; later `pairs` pushes patch this cache.
  */
 export function useMarketPositionPairs(
@@ -119,7 +119,7 @@ export function useMarketPositionPairs(
 
   return useApiQuery<MarketPairsRsp>({
     queryKey: [...marketPairsPositionsQueryKeyPrefix(), ids],
-    queryFn: () => listMarketUserPairs({ pairIds: ids }),
+    queryFn: () => listMarketPairsByIds({ pairIds: ids }),
     enabled: enabled && ids.length > 0,
     notifyError,
     staleTime: Infinity,
@@ -148,12 +148,12 @@ export function useMarketPairsWs(options?: { enabled?: boolean }) {
         (old) => applyPairPricesToPagination(old, updates)
       );
       queryClient.setQueriesData<MarketPairsRsp>(
-        { queryKey: marketPairsUserPairsQueryKeyPrefix() },
-        (old) => applyPairPricesToUserPairs(old, updates)
+        { queryKey: marketPairsIdsQueryKeyPrefix() },
+        (old) => applyPairPricesToPairsRsp(old, updates)
       );
       queryClient.setQueriesData<MarketPairsRsp>(
         { queryKey: marketPairsPositionsQueryKeyPrefix() },
-        (old) => applyPairPricesToUserPairs(old, updates)
+        (old) => applyPairPricesToPairsRsp(old, updates)
       );
     };
 

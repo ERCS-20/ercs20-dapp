@@ -7,6 +7,15 @@ export type GetPairByCodeReq = {
   quoteToken: string;
 };
 
+/** POST /orders/pairs/codes */
+export type PairsCodesReq = {
+  pairs: GetPairByCodeReq[];
+};
+
+export type PairsCodesRsp = {
+  pairs: PairRsp[];
+};
+
 /** Mirrors `exchange.orbix.spot.orders.api.dto.PairRsp`. BigInteger → string in JSON. */
 export type PairRsp = {
   id: number;

@@ -12,8 +12,8 @@ export type UserBalancesRsp = {
   userId: number;
   tokenAddress: string;
   symbol: string;
-  availableBalance: string;
-  frozenBalance: string;
+  availableBalance: ApiBigInt;
+  frozenBalance: ApiBigInt;
   userBalancesHash: number;
   version: number;
   status: string;

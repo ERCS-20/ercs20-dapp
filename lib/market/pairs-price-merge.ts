@@ -53,7 +53,7 @@ export function applyPairPricesToPagination(
   return pageItems === data.pageItems ? data : { ...data, pageItems };
 }
 
-export function applyPairPricesToUserPairs(
+export function applyPairPricesToPairsRsp(
   data: MarketPairsRsp | undefined,
   updates: readonly MarketWsPairPrice[]
 ): MarketPairsRsp | undefined {

@@ -20,7 +20,7 @@ import { useI18n } from "@/providers/i18n-provider";
 import {
   useMarketPairsPagination,
   useMarketPairsWs,
-  useMarketUserPairs,
+  useMarketPairsByIds,
 } from "@/services/spot/market/hooks";
 import type { MarketPairRsp } from "@/services/spot/market/types";
 import {
@@ -241,7 +241,7 @@ export function SpotPairList({
   }, [userPairsData?.pairs]);
 
   const { data: favoriteMarketData, isLoading: isFavoriteMarketLoading } =
-    useMarketUserPairs(favoritePairIds, {
+    useMarketPairsByIds(favoritePairIds, {
       enabled: isAuthenticated && favoritePairIds.length > 0,
       notifyError: false,
     });

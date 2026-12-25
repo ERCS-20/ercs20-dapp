@@ -2,6 +2,7 @@
 export const SpotOrdersApi = {
   pairByTokens: (baseToken: string, quoteToken: string) =>
     `/spot/orders/pairs/${encodeURIComponent(baseToken)}/${encodeURIComponent(quoteToken)}`,
+  pairsByCodes: "/spot/orders/pairs/codes",
   orderSalt: "/spot/orders/orders/salt",
   ordersList: "/spot/orders/orders/list",
   ordersHistoryPagination: "/spot/orders/orders-history/pagination",

@@ -9,7 +9,7 @@ import type {
   MarketPairsPaginationReq,
   MarketPairsPaginationRsp,
   MarketPairsRsp,
-  MarketPairsUserReq,
+  MarketPairsIdsReq,
   MarketTradeListRsp,
   MarketFundingRateRsp,
   MarketMarkListRsp,
@@ -20,9 +20,9 @@ export function paginationMarketPairs(req: MarketPairsPaginationReq) {
   return request.post<MarketPairsPaginationRsp>(PerpsMarketApi.pairsPagination, req);
 }
 
-/** POST /market/store/pairs/user-pairs */
-export function listMarketUserPairs(req: MarketPairsUserReq) {
-  return request.post<MarketPairsRsp>(PerpsMarketApi.pairsUserPairs, {
+/** POST /market/store/pairs/ids */
+export function listMarketPairsByIds(req: MarketPairsIdsReq) {
+  return request.post<MarketPairsRsp>(PerpsMarketApi.pairsIds, {
     pairIds: req.pairIds,
   });
 }

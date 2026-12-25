@@ -1,7 +1,7 @@
 /** Spot market store REST path constants (gateway prefix `/api/v1`). */
 export const PerpsMarketApi = {
   pairsPagination: "/perps/market/store/pairs/pagination",
-  pairsUserPairs: "/perps/market/store/pairs/user-pairs",
+  pairsIds: "/perps/market/store/pairs/ids",
   klineCurrentDay: "/perps/market/store/kline/current-day",
   klineList: "/perps/market/store/kline/list",
   trades: (pairId: number) => `/perps/market/store/trades/${pairId}`,

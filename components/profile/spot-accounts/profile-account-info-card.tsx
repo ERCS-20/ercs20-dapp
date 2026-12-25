@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 
+import type { ApiBigInt } from "@/lib/utils/coerce-bigint";
 import { formatBalance } from "@/lib/utils/format/balance";
 import { profileTableSectionClass } from "@/lib/profile/table-filters";
 import { getTokenIconSrc } from "@/lib/tokens/icon-path";
@@ -13,8 +14,8 @@ import { useI18n } from "@/providers/i18n-provider";
 export type ProfileAccountBalanceSummary = {
   symbol: string;
   tokenAddress: string;
-  availableBalance: string;
-  frozenBalance: string;
+  availableBalance: ApiBigInt;
+  frozenBalance: ApiBigInt;
   status: string;
 };
 

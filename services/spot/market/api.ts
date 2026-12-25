@@ -9,7 +9,7 @@ import type {
   MarketPairsPaginationReq,
   MarketPairsPaginationRsp,
   MarketPairsRsp,
-  MarketPairsUserReq,
+  MarketPairsIdsReq,
   MarketTradeListRsp,
 } from "@/services/spot/market/types";
 
@@ -18,9 +18,9 @@ export function paginationMarketPairs(req: MarketPairsPaginationReq) {
   return request.post<MarketPairsPaginationRsp>(SpotMarketApi.pairsPagination, req);
 }
 
-/** POST /market/store/pairs/user-pairs */
-export function listMarketUserPairs(req: MarketPairsUserReq) {
-  return request.post<MarketPairsRsp>(SpotMarketApi.pairsUserPairs, {
+/** POST /market/store/pairs/ids */
+export function listMarketPairsByIds(req: MarketPairsIdsReq) {
+  return request.post<MarketPairsRsp>(SpotMarketApi.pairsIds, {
     pairIds: req.pairIds,
   });
 }

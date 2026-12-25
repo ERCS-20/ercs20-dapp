@@ -20,7 +20,7 @@ import { useI18n } from "@/providers/i18n-provider";
 import {
   useMarketPairsPagination,
   useMarketPairsWs,
-  useMarketUserPairs,
+  useMarketPairsByIds,
 } from "@/services/perps/market/hooks";
 import type { MarketPairRsp } from "@/services/perps/market/types";
 import {
@@ -252,7 +252,7 @@ export function PerpsPairList({
   }, [userPairsData?.pairs]);
 
   const { data: favoriteMarketData, isLoading: isFavoriteMarketLoading } =
-    useMarketUserPairs(favoritePairIds, {
+    useMarketPairsByIds(favoritePairIds, {
       enabled: showFavorites && isAuthenticated && favoritePairIds.length > 0,
       notifyError: false,
     });

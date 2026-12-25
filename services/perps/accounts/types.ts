@@ -12,8 +12,8 @@ export type PerpsUserBalancesRsp = {
   userId: number;
   tokenAddress: string;
   symbol: string;
-  availableBalance: string;
-  frozenBalance: string;
+  availableBalance: ApiBigInt;
+  frozenBalance: ApiBigInt;
   version: number;
   status: string;
   /** Unix epoch milliseconds */

@@ -22,6 +22,8 @@ import type {
   OrdersTradeHistoryPaginationReq,
   OrdersTradeHistoryPaginationRsp,
   PairRsp,
+  PairsCodesReq,
+  PairsCodesRsp,
   PlaceOrderReq,
   UserPairAddReq,
   UserPairDeleteReq,
@@ -35,6 +37,16 @@ export function getPairByCode(req: GetPairByCodeReq) {
   const baseToken = req.baseToken.toUpperCase();
   const quoteToken = req.quoteToken.toUpperCase();
   return request.get<PairRsp>(SpotOrdersApi.pairByTokens(baseToken, quoteToken));
+}
+
+/** POST /orders/pairs/codes */
+export function listPairsByCodes(req: PairsCodesReq) {
+  return request.post<PairsCodesRsp>(SpotOrdersApi.pairsByCodes, {
+    pairs: req.pairs.map((pair) => ({
+      baseToken: pair.baseToken.toUpperCase(),
+      quoteToken: pair.quoteToken.toUpperCase(),
+    })),
+  });
 }
 
 async function fetchRemoteSpotOrderSalt(): Promise<bigint> {
