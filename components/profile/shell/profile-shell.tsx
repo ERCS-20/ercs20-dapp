@@ -8,11 +8,12 @@ import {
   DownloadIcon,
   LayoutDashboardIcon,
   LineChartIcon,
+  RocketIcon,
   UploadIcon,
   WalletIcon,
 } from "lucide-react";
 
-import { ProfileOnChainWalletBar } from "@/components/profile/shell/profile-on-chain-wallet-bar";
+import { ProfilePageHeader } from "@/components/profile/shell/profile-page-header";
 import { PageShell } from "@/components/layout/page-shell";
 import { pathnameToProfileSection, ProfileRoutes, type ProfileSection } from "@/lib/profile/routes";
 import { cn } from "@/lib/utils";
@@ -32,6 +33,15 @@ type ProfileNavItem = {
   label: string;
   icon: typeof WalletIcon;
 };
+
+function navLinkClass(active: boolean, indented = false) {
+  return cn(
+    "inline-flex items-center gap-2 rounded-xl py-2.5 text-left text-sm font-medium transition-colors",
+    indented ? "pr-3 pl-6" : "px-3",
+    "hover:bg-muted/60",
+    active ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground"
+  );
+}
 
 function ProfileNavGroup({
   title,
@@ -64,13 +74,7 @@ function ProfileNavGroup({
             key={itemSection}
             href={href}
             aria-current={itemActive ? "page" : undefined}
-            className={cn(
-              "inline-flex w-full items-center gap-2 rounded-xl py-2.5 pr-3 pl-6 text-left text-sm font-medium transition-colors",
-              "hover:bg-muted/60",
-              itemActive
-                ? "bg-muted text-foreground"
-                : "text-muted-foreground hover:text-foreground"
-            )}
+            className={navLinkClass(itemActive, true)}
           >
             <Icon className="size-4 shrink-0" aria-hidden />
             {label}
@@ -81,11 +85,43 @@ function ProfileNavGroup({
   );
 }
 
-export function ProfileShell({ children }: { children: ReactNode }) {
-  const { t } = useI18n();
-  const pathname = usePathname();
-  const section = pathnameToProfileSection(pathname);
+function ProfileMobileNav({
+  items,
+  section,
+  label,
+}: {
+  items: ProfileNavItem[];
+  section: ProfileSection;
+  label: string;
+}) {
+  return (
+    <nav
+      className="scrollbar-none flex gap-1 overflow-x-auto border-b border-border/60 px-3 py-2 lg:hidden"
+      aria-label={label}
+    >
+      {items.map(({ section: itemSection, href, label }) => {
+        const itemActive = section === itemSection;
+        return (
+          <Link
+            key={itemSection}
+            href={href}
+            aria-current={itemActive ? "page" : undefined}
+            className={cn(
+              "inline-flex min-h-9 shrink-0 items-center rounded-full px-3 text-sm font-medium transition-colors",
+              itemActive
+                ? "bg-muted text-foreground"
+                : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+            )}
+          >
+            {label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
 
+function getProfileNavItems(t: (key: string) => string) {
   const spotSubItems: ProfileNavItem[] = [
     {
       section: "spot-accounts",
@@ -128,53 +164,103 @@ export function ProfileShell({ children }: { children: ReactNode }) {
     },
   ];
 
-  const isSpotSection = section.startsWith("spot-");
-  const isPerpsSection = section.startsWith("perps-");
+  return { spotSubItems, perpsSubItems };
+}
+
+function ProfileDesktopNav({
+  section,
+  spotSubItems,
+  perpsSubItems,
+}: {
+  section: ProfileSection;
+  spotSubItems: ProfileNavItem[];
+  perpsSubItems: ProfileNavItem[];
+}) {
+  const { t } = useI18n();
+
+  return (
+    <nav
+      className="bg-background hidden w-56 shrink-0 flex-col self-stretch border-r border-border/60 px-3 py-4 lg:flex"
+      aria-label={t("profile.title")}
+    >
+      <Link
+        href={ProfileRoutes.dashboard}
+        aria-current={section === "dashboard" ? "page" : undefined}
+        className={navLinkClass(section === "dashboard")}
+      >
+        <LayoutDashboardIcon className="size-4 shrink-0" aria-hidden />
+        {t("profile.dashboard")}
+      </Link>
+
+      <ProfileNavGroup
+        title={t("profile.spot")}
+        titleIcon={LineChartIcon}
+        active={section.startsWith("spot-")}
+        items={spotSubItems}
+        section={section}
+      />
+
+      <ProfileNavGroup
+        title={t("profile.perps")}
+        titleIcon={CandlestickChartIcon}
+        active={section.startsWith("perps-")}
+        items={perpsSubItems}
+        section={section}
+      />
+
+      <Link
+        href={ProfileRoutes.tokenLaunch}
+        aria-current={section === "token-launch" ? "page" : undefined}
+        className={cn(navLinkClass(section === "token-launch"), "mt-1")}
+      >
+        <RocketIcon className="size-4 shrink-0" aria-hidden />
+        {t("profile.tokenLaunch")}
+      </Link>
+    </nav>
+  );
+}
+
+export function ProfileShell({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
+  const pathname = usePathname();
+  const section = pathnameToProfileSection(pathname);
+  const { spotSubItems, perpsSubItems } = getProfileNavItems(t);
+
+  const mobileItems: ProfileNavItem[] = [
+    {
+      section: "dashboard",
+      href: ProfileRoutes.dashboard,
+      label: t("profile.dashboard"),
+      icon: LayoutDashboardIcon,
+    },
+    ...spotSubItems.map((item) => ({
+      ...item,
+      label: `${t("profile.spot")} · ${item.label}`,
+    })),
+    ...perpsSubItems.map((item) => ({
+      ...item,
+      label: `${t("profile.perps")} · ${item.label}`,
+    })),
+    {
+      section: "token-launch",
+      href: ProfileRoutes.tokenLaunch,
+      label: t("profile.tokenLaunch"),
+      icon: RocketIcon,
+    },
+  ];
 
   return (
     <PageShell className={profilePageShellClass}>
-      <div className="flex min-h-0 flex-1 flex-col gap-4 lg:flex-row lg:gap-0">
-        <nav
-          className="bg-muted/40 mx-3 mt-4 flex shrink-0 flex-col gap-1 rounded-xl p-2 sm:mx-4 lg:m-0 lg:flex-[2] lg:self-stretch lg:rounded-none lg:p-3"
-          aria-label={t("profile.title")}
-        >
-          <Link
-            href={ProfileRoutes.dashboard}
-            aria-current={section === "dashboard" ? "page" : undefined}
-            className={cn(
-              "inline-flex items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors",
-              "hover:bg-muted/60",
-              section === "dashboard"
-                ? "bg-muted text-foreground"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            <LayoutDashboardIcon className="size-4 shrink-0" aria-hidden />
-            {t("profile.dashboard")}
-          </Link>
-
-          <ProfileNavGroup
-            title={t("profile.perps")}
-            titleIcon={CandlestickChartIcon}
-            active={isPerpsSection}
-            items={perpsSubItems}
-            section={section}
-          />
-
-          <ProfileNavGroup
-            title={t("profile.spot")}
-            titleIcon={LineChartIcon}
-            active={isSpotSection}
-            items={spotSubItems}
-            section={section}
-          />
-        </nav>
-
-        <div className="flex min-h-0 min-w-0 flex-col lg:flex-[8]">
-          <ProfileOnChainWalletBar />
-          <div className="flex min-h-0 flex-1 flex-col px-3 pt-4 pb-8 sm:px-4 lg:px-6 lg:pt-6">
-            {children}
-          </div>
+      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+        <ProfileMobileNav items={mobileItems} section={section} label={t("profile.title")} />
+        <ProfileDesktopNav
+          section={section}
+          spotSubItems={spotSubItems}
+          perpsSubItems={perpsSubItems}
+        />
+        <div className="bg-background flex min-h-0 min-w-0 flex-1 flex-col px-3 pt-4 pb-8 sm:px-4 lg:px-6 lg:pt-6">
+          <ProfilePageHeader />
+          {children}
         </div>
       </div>
     </PageShell>

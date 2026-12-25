@@ -330,7 +330,6 @@ export function ProfileSpotWithdrawalsTable() {
 
   return (
     <ProfilePaginatedTableSection
-      title={t("profile.spotWithdrawHistory")}
       showFilters={showFilters}
       isLoading={isLoading}
       totalCount={totalCount}

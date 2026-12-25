@@ -12,7 +12,6 @@ import {
   useWriteContract,
 } from "wagmi";
 
-import { ProfileBackLink } from "@/components/profile/shared/profile-back-link";
 import { ProfileFormCardShell } from "@/components/profile/shared/profile-form-card-shell";
 import { ProfileFormHeader } from "@/components/profile/shared/profile-form-header";
 import { ProfileTransferAddressBlock } from "@/components/profile/shared/profile-transfer-dialog-parts";
@@ -28,7 +27,6 @@ import {
 import { getSwapTargetChainId } from "@/lib/config/swap-target";
 import { executeGlobalPerpsVaultDeposit } from "@/lib/contracts/global-perps-vault";
 import { createNativeUsdcToken } from "@/lib/profile/native-usdc-token";
-import { ProfileRoutes } from "@/lib/profile/routes";
 import { getTokenIconSrc } from "@/lib/tokens/icon-path";
 import { formatBalance } from "@/lib/utils/format/balance";
 import { cn } from "@/lib/utils";
@@ -218,12 +216,6 @@ export function ProfilePerpsDepositView() {
 
   return (
     <section className={profileDetailSectionClass}>
-      <ProfileBackLink
-        href={ProfileRoutes.dashboard}
-        label={t("profile.backToDashboard")}
-        className="mb-4"
-      />
-
       <ProfileFormCardShell>
             <ProfileFormHeader
               icon={<DownloadIcon aria-hidden />}

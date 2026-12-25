@@ -14,7 +14,6 @@ export const en = {
     themeLight: "Light",
     themeDark: "Dark",
     themeSystem: "System",
-    roadmap: "Roadmap",
   },
   auth: {
     loginTitle: "Sign in required",
@@ -43,6 +42,11 @@ export const en = {
   profile: {
     title: "Profile",
     dashboard: "Dashboard",
+    assetsOverview: "Assets overview",
+    spotDepositAction: "Spot deposit",
+    spotWithdrawAction: "Spot withdraw",
+    perpsDepositAction: "Perps deposit",
+    perpsWithdrawAction: "Perps withdraw",
     tokenLaunch: "Token Launch",
     spot: "Spot",
     perps: "Perps",
@@ -96,6 +100,7 @@ export const en = {
     perpsDepositCardDesc: "Deposit margin to your perps account",
     perpsWithdrawCardDesc: "Withdraw margin to your connected wallet",
     perpsAccounts: "Perps accounts",
+    perpsMargin: "Margin",
     perpsDepositDialogDesc:
       "Enter the amount and confirm the on-chain deposit of ARC native USDC in your wallet.",
     perpsWithdrawDialogDesc:
@@ -185,6 +190,7 @@ export const en = {
     notConnected: "Connect your wallet to view account details.",
     backToAccounts: "Back to accounts",
     backToDashboard: "Back to Dashboard",
+    backToTokenLaunch: "Back to Token Launch",
     selectToken: "Select token",
     searchToken: "Search by symbol or address",
     noTokenResults: "No tokens found",
@@ -320,9 +326,12 @@ export const en = {
     name: "Name",
     symbol: "Symbol",
     price: "Price (quote per token)",
-    pricePlaceholder: "Enter total supply and initial quote",
+    pricePlaceholder: "Enter total supply and USDC seed",
     totalSupply: "Total supply",
-    seedQuote: "Initial quote reserve (seed)",
+    seedQuote: "USDC seed",
+    seedQuoteHelpLabel: "USDC seed explanation",
+    seedQuoteHelp:
+      "USDC seed is only used with total supply to set the issue price. Deploying does not charge this USDC amount. You only pay USDC if you enter a buy amount.",
     ownerAddress: "Owner address",
     buyAmount: "Buy amount (USDC)",
     buyAmountHint: "Tokens bought with this amount are sent to the Owner address. Enter 0 to deploy without buying.",
@@ -339,8 +348,8 @@ export const en = {
     toastNeedSymbolDesc: "Enter a ticker symbol.",
     toastNeedSupply: "Total supply required",
     toastNeedSupplyDesc: "Enter a valid amount (18 decimals, greater than zero).",
-    toastNeedSeed: "Initial quote required",
-    toastNeedSeedDesc: "Enter a valid initial quote (18 decimals, greater than zero).",
+    toastNeedSeed: "USDC seed required",
+    toastNeedSeedDesc: "Enter a valid USDC seed (18 decimals, greater than zero).",
     toastNeedBuyDesc: "Enter a buy amount of 0 or more (18 decimals).",
     deploySuccessTitle: "Deployed successfully",
     deploySuccessSubtitle:
@@ -604,6 +613,7 @@ export const en = {
     exceedsPositionSize: "Amount exceeds position size",
     priceDecimalLimit: "No more than {digits} digits after the decimal point",
     flashClose: "Flash close",
+    flashCloseHelpLabel: "Flash close explanation",
     flashCloseHint:
       "The worst close price uses the mark. A long sells no lower than 97% of the mark. A short buys no higher than 103% of the mark. A better book price fills first. Any size left unfilled stays as a limit at that price.",
     flashCloseMark: "Mark {mark}, worst price {price}.",
@@ -726,43 +736,6 @@ export const en = {
     tradeStatusSettling: "Settling",
     tradeStatusSettled: "Settled",
     tradeStatusNotFound: "Not found",
-  },
-  phase2: {
-    detailBody: `In its current form, the ERCS-20 pool is initialized with a fixed inventory on-chain. Because it does not continuously replenish liquidity like a mature venue, prices can become highly volatile under thin-liquidity conditions or during large trades.
-
-To address this critical weakness, the project evolves from a single AMM pool into a full decentralized exchange system designed to provide persistent liquidity and deeper market depth.
-
-Orbix & OBX (note / risk disclosure)
-
-Exchange: Orbix (website: orbix.exchange) is the planned decentralized exchange for expanding liquidity in the ERCS-20 ecosystem. Its goal is to provide deeper market depth and to serve as the execution layer for spot markets, derivatives, and incentive mechanisms over time.
-
-Protocol token: Orbix DAO (symbol: OBX) is the first token introduced for the ERCS-20 ecosystem. It is intended for exchange-stage staking/mining programs, fee distribution, and broader ecosystem incentives (final mechanics depend on the production release).
-
-Experimental positioning: Orbix and OBX form an ERCS-20 experimental sandbox to validate the feasibility and boundaries of "liquidity sovereignty," fee recapture, and the non-dilutive financing narrative under real market conditions.
-
-High-risk disclaimer: This project is under active development and experimentation. Smart-contract risk, mechanism/design risk, liquidity risk, and severe price volatility may occur. Please do your own research and understand the rules and risks before participating. Participate cautiously and within your means. Nothing in this repository constitutes investment advice.`,
-    detailRoadmap: `We ship in two phases:
-
-Phase 1: Uniswap-style exchange experience (UI first)
-Build a front-end and interactive swap page so users can exchange ERCS20 with the quote asset conveniently. This phase focuses on usability and trading-entry experience: users should not need to understand contract internals to trade reliably.
-
-Phase 2: dYdX-style decentralized exchange (spot + futures) + staking mining
-Deploy a more complete DEX:
-• Support spot and futures trading.
-• Use a dYdX-like workflow of off-chain signing + on-chain settlement (orders are signed off-chain, then validated and settled on-chain).
-• Add staking & mining: users stake a protocol token to participate in mining.
-• Fee distribution: exchange fees are split into two portions—one for project/platform operations, and the other allocated to mining rewards via the staking platform.
-
-By starting with a practical trading entry and progressively upgrading into a liquidity-sustaining venue with derivatives and incentives, the community can begin using and validating early while forming a healthier liquidity and reward loop over time.`,
-    spot: {
-      title: "Spot",
-    },
-    perps: {
-      title: "Perps",
-    },
-    pools: {
-      title: "Pools",
-    },
   },
   poolsPage: {
     myStaked: "My staked",

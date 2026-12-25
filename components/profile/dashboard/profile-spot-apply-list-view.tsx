@@ -12,11 +12,9 @@ import {
   useWriteContract,
 } from "wagmi";
 
-import { ProfileBackLink } from "@/components/profile/shared/profile-back-link";
 import { ProfileFormCardShell } from "@/components/profile/shared/profile-form-card-shell";
 import { ProfileFormHeader } from "@/components/profile/shared/profile-form-header";
 import { ProfileApplyListTokenSelectSheet } from "@/components/profile/apply-list/profile-apply-list-token-select-sheet";
-import { profileDetailSectionClass } from "@/components/profile/shell/profile-shell";
 import { Button } from "@/components/ui/button";
 import { useErcs20OpeningPrice } from "@/hooks/use-ercs20-opening-price";
 import { useWallet } from "@/hooks/use-wallet";
@@ -32,7 +30,6 @@ import {
   readSpotPairExists,
 } from "@/lib/contracts/spot-pair-factory";
 import { isNativeUsdcDepositAddress } from "@/lib/contracts/global-spot-vault";
-import { ProfileRoutes } from "@/lib/profile/routes";
 import { getTokenIconSrc } from "@/lib/tokens/icon-path";
 import { shortTokenAddress } from "@/lib/utils/format/address";
 import { getWalletErrorMessage } from "@/lib/web3/contract-errors";
@@ -297,14 +294,7 @@ export function ProfileSpotApplyListView() {
         onSelect={selectToken}
       />
 
-      <section className={profileDetailSectionClass}>
-        <ProfileBackLink
-          href={ProfileRoutes.dashboard}
-          label={t("profile.backToDashboard")}
-          className="mb-4"
-        />
-
-<ProfileFormCardShell>
+        <ProfileFormCardShell>
               <ProfileFormHeader
               icon={<ListPlusIcon aria-hidden />}
                 title={t("profile.applyListSpot")}
@@ -421,7 +411,6 @@ export function ProfileSpotApplyListView() {
                 </Button>
               </div>
         </ProfileFormCardShell>
-      </section>
     </>
   );
 }

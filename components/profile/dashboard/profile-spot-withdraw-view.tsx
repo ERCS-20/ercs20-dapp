@@ -13,7 +13,6 @@ import {
 } from "@/components/profile/shared/profile-transfer-dialog-parts";
 import { ProfileFormCardShell } from "@/components/profile/shared/profile-form-card-shell";
 import { ProfileFormHeader } from "@/components/profile/shared/profile-form-header";
-import { ProfileBackLink } from "@/components/profile/shared/profile-back-link";
 import { profileDetailSectionClass } from "@/components/profile/shell/profile-shell";
 import { ProfileRoutes } from "@/lib/profile/routes";
 import { ProfileTokenSelectSheet } from "@/components/profile/shared/profile-token-select-sheet";
@@ -253,9 +252,7 @@ export function ProfileSpotWithdrawView() {
       />
 
       <section className={profileDetailSectionClass}>
-        <ProfileBackLink href={ProfileRoutes.dashboard} label={t("profile.backToDashboard")} className="mb-4" />
-
-<ProfileFormCardShell>
+        <ProfileFormCardShell>
               <ProfileFormHeader
               icon={<UploadIcon aria-hidden />}
                 title={t("profile.withdraw")}

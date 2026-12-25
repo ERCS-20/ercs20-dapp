@@ -14,11 +14,9 @@ import {
   useWriteContract,
 } from "wagmi";
 
-import { ProfileBackLink } from "@/components/profile/shared/profile-back-link";
 import { ProfileFormCardShell } from "@/components/profile/shared/profile-form-card-shell";
 import { ProfileFormHeader } from "@/components/profile/shared/profile-form-header";
 import { ProfileApplyListTokenSelectSheet } from "@/components/profile/apply-list/profile-apply-list-token-select-sheet";
-import { profileDetailSectionClass } from "@/components/profile/shell/profile-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useErcs20OpeningPrice } from "@/hooks/use-ercs20-opening-price";
@@ -35,7 +33,6 @@ import {
   readPerpsMarketExists,
   readPerpsPairFactoryFee,
 } from "@/lib/contracts/perps-pair-factory";
-import { ProfileRoutes } from "@/lib/profile/routes";
 import { getTokenIconSrc } from "@/lib/tokens/icon-path";
 import { formatBalance } from "@/lib/utils/format/balance";
 import { shortTokenAddress } from "@/lib/utils/format/address";
@@ -417,14 +414,7 @@ export function ProfilePerpsApplyListView() {
         onSelect={selectToken}
       />
 
-      <section className={profileDetailSectionClass}>
-        <ProfileBackLink
-          href={ProfileRoutes.dashboard}
-          label={t("profile.backToDashboard")}
-          className="mb-4"
-        />
-
-<ProfileFormCardShell>
+        <ProfileFormCardShell>
               <ProfileFormHeader
               icon={<ListPlusIcon aria-hidden />}
                 title={t("profile.applyListPerps")}
@@ -570,7 +560,6 @@ export function ProfilePerpsApplyListView() {
                 </Button>
               </div>
         </ProfileFormCardShell>
-      </section>
     </>
   );
 }

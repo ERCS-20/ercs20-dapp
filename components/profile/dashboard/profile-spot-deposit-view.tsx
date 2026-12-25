@@ -14,11 +14,9 @@ import {
   useWriteContract,
 } from "wagmi";
 
-import { ProfileBackLink } from "@/components/profile/shared/profile-back-link";
 import { ProfileFormCardShell } from "@/components/profile/shared/profile-form-card-shell";
 import { ProfileFormHeader } from "@/components/profile/shared/profile-form-header";
 import { profileDetailSectionClass } from "@/components/profile/shell/profile-shell";
-import { ProfileRoutes } from "@/lib/profile/routes";
 import { ProfileDepositApproveDialog } from "@/components/profile/shared/profile-deposit-approve-dialog";
 import { ProfileTransferAddressBlock } from "@/components/profile/shared/profile-transfer-dialog-parts";
 import { ProfileTokenSelectSheet } from "@/components/profile/shared/profile-token-select-sheet";
@@ -413,9 +411,7 @@ export function ProfileSpotDepositView() {
       />
 
       <section className={profileDetailSectionClass}>
-        <ProfileBackLink href={ProfileRoutes.dashboard} label={t("profile.backToDashboard")} className="mb-4" />
-
-<ProfileFormCardShell>
+        <ProfileFormCardShell>
               <ProfileFormHeader
               icon={<DownloadIcon aria-hidden />}
                 title={t("profile.deposit")}

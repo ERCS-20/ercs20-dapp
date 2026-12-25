@@ -334,7 +334,6 @@ export function ProfilePerpsWithdrawalsTable() {
 
   return (
     <ProfilePaginatedTableSection
-      title={t("profile.perpsWithdrawHistory")}
       showFilters={showFilters}
       isLoading={isLoading}
       totalCount={totalCount}

@@ -8,7 +8,6 @@ import { formatUnits, parseUnits } from "viem";
 import { toast } from "sonner";
 import { useSignTypedData } from "wagmi";
 
-import { ProfileBackLink } from "@/components/profile/shared/profile-back-link";
 import { ProfileFormCardShell } from "@/components/profile/shared/profile-form-card-shell";
 import { ProfileFormHeader } from "@/components/profile/shared/profile-form-header";
 import { ProfileTransferAddressBlock } from "@/components/profile/shared/profile-transfer-dialog-parts";
@@ -200,12 +199,6 @@ export function ProfilePerpsWithdrawView() {
 
   return (
     <section className={profileDetailSectionClass}>
-      <ProfileBackLink
-        href={ProfileRoutes.dashboard}
-        label={t("profile.backToDashboard")}
-        className="mb-4"
-      />
-
       <ProfileFormCardShell>
             <ProfileFormHeader
               icon={<UploadIcon aria-hidden />}

@@ -10,6 +10,7 @@ export const ProfileRoutes = {
   perpsDeposit: "/profile/perps/deposit",
   perpsWithdraw: "/profile/perps/withdraw",
   perpsWithdrawals: "/profile/perps/withdrawals",
+  tokenLaunch: "/profile/token-launch",
   applyList: "/profile/apply-list",
   applyListPerps: "/profile/apply-list-perps",
   deployErcs20: "/profile/deploy-ercs-20",
@@ -26,7 +27,8 @@ export type ProfileSection =
   | "spot-withdrawals"
   | "perps-accounts"
   | "perps-deposits"
-  | "perps-withdrawals";
+  | "perps-withdrawals"
+  | "token-launch";
 
 const legacySectionPaths: Record<string, string> = {
   "spot-accounts": ProfileRoutes.accounts,
@@ -49,5 +51,13 @@ export function pathnameToProfileSection(pathname: string): ProfileSection {
   if (pathname.startsWith(ProfileRoutes.accounts)) return "spot-accounts";
   if (pathname === ProfileRoutes.deposits) return "spot-deposits";
   if (pathname === ProfileRoutes.withdrawals) return "spot-withdrawals";
+  if (
+    pathname === ProfileRoutes.tokenLaunch ||
+    pathname === ProfileRoutes.deployErcs20 ||
+    pathname === ProfileRoutes.applyList ||
+    pathname === ProfileRoutes.applyListPerps
+  ) {
+    return "token-launch";
+  }
   return "dashboard";
 }

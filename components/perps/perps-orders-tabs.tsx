@@ -31,10 +31,7 @@ import {
   ConditionalOrdersHistoryTable,
   ConditionalOrdersTable,
 } from "@/components/perps/perps-conditional-orders-tables";
-import {
-  FlashCloseButton,
-  FlashCloseTooltipProvider,
-} from "@/components/perps/perps-flash-close-button";
+import { FlashCloseButton } from "@/components/perps/perps-flash-close-button";
 import {
   formatLeveragePairSuffix,
   formatOrderHistoryStatus,
@@ -388,7 +385,6 @@ function PositionsTable({
   });
 
   return (
-    <FlashCloseTooltipProvider>
     <OrdersTableFrame>
       <OrdersTableHead>
         <TextHead>{t("perps.pair")}</TextHead>
@@ -526,6 +522,7 @@ function PositionsTable({
                   </button>
                   <FlashCloseButton
                     label={t("perps.flashClose")}
+                    helpLabel={t("perps.flashCloseHelpLabel")}
                     disabled={pending || row.side == null || row.sizeRaw <= BigInt(0)}
                     hint={flashCloseHint(
                       t,
@@ -566,7 +563,6 @@ function PositionsTable({
         )}
       </TableBody>
     </OrdersTableFrame>
-    </FlashCloseTooltipProvider>
   );
 }
 

@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function ProfileAccountsPage() {
-  return <ProfileSpotBalancesTable titleKey="profile.spotAccountList" />;
+  return <ProfileSpotBalancesTable showTitle={false} />;
 }

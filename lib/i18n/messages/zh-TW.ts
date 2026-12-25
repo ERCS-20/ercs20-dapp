@@ -14,7 +14,6 @@ export const zhTW = {
     themeLight: "淺色",
     themeDark: "深色",
     themeSystem: "跟隨系統",
-    roadmap: "路線圖",
   },
   auth: {
     loginTitle: "需要登入",
@@ -43,6 +42,11 @@ export const zhTW = {
   profile: {
     title: "帳戶",
     dashboard: "Dashboard",
+    assetsOverview: "資產總覽",
+    spotDepositAction: "現貨充值",
+    spotWithdrawAction: "現貨提現",
+    perpsDepositAction: "合約充值",
+    perpsWithdrawAction: "合約提現",
     tokenLaunch: "代幣發行",
     spot: "現貨",
     perps: "合約",
@@ -96,6 +100,7 @@ export const zhTW = {
     perpsDepositCardDesc: "將保證金充值至合約帳戶",
     perpsWithdrawCardDesc: "將保證金提現至已連接的錢包",
     perpsAccounts: "合約帳戶",
+    perpsMargin: "保證金",
     perpsDepositDialogDesc: "填寫金額，在錢包中確認鏈上充值 ARC 原生 USDC。",
     perpsWithdrawDialogDesc:
       "填寫提現金額，在錢包中簽署申請；鏈上領取稍後在歷史紀錄中完成。",
@@ -180,6 +185,7 @@ export const zhTW = {
     notConnected: "連接錢包以查看帳戶資訊。",
     backToAccounts: "返回帳戶列表",
     backToDashboard: "返回 Dashboard",
+    backToTokenLaunch: "返回代幣發行",
     selectToken: "選擇幣種",
     searchToken: "搜尋幣種或地址",
     noTokenResults: "未找到幣種",
@@ -306,9 +312,12 @@ export const zhTW = {
     name: "名稱",
     symbol: "符號",
     price: "價格（每枚代幣的報價）",
-    pricePlaceholder: "填寫總供應量與初始報價後自動計算",
+    pricePlaceholder: "填寫總供應量與 USDC 種子後自動計算",
     totalSupply: "總供應量",
-    seedQuote: "初始報價儲備（種子）",
+    seedQuote: "USDC 種子",
+    seedQuoteHelpLabel: "USDC 種子說明",
+    seedQuoteHelp:
+      "USDC 種子只和總供應量一起用來計算發行價。部署時不需要支付這筆 USDC。只有填寫了買入金額，才會實際支付對應的 USDC。",
     ownerAddress: "擁有者地址",
     buyAmount: "買入金額（USDC）",
     buyAmountHint: "買入的代幣會轉到擁有者地址。填 0 則只部署、不買入。",
@@ -325,8 +334,8 @@ export const zhTW = {
     toastNeedSymbolDesc: "請輸入代幣符號。",
     toastNeedSupply: "請填寫總供應量",
     toastNeedSupplyDesc: "請輸入有效數量（18 位小數，且大於零）。",
-    toastNeedSeed: "請填寫初始報價",
-    toastNeedSeedDesc: "請輸入有效初始報價（18 位小數，且大於零）。",
+    toastNeedSeed: "請填寫 USDC 種子",
+    toastNeedSeedDesc: "請輸入有效 USDC 種子（18 位小數，且大於零）。",
     toastNeedBuyDesc: "請輸入買入金額（18 位小數，可為 0）。",
     deploySuccessTitle: "部署成功",
     deploySuccessSubtitle:
@@ -588,6 +597,7 @@ export const zhTW = {
     exceedsPositionSize: "超過倉位數量",
     priceDecimalLimit: "小數點後不能超過 {digits} 位",
     flashClose: "一鍵平倉",
+    flashCloseHelpLabel: "一鍵平倉說明",
     flashCloseHint:
       "按標記價計算最差平倉價。平多最低賣出價為標記價的 97%，平空最高買入價為標記價的 103%。盤口更好則按更好的價格成交，沒吃完的數量繼續掛在這個限價。",
     flashCloseMark: "標記價 {mark}，本次最差價 {price}。",
@@ -709,43 +719,6 @@ export const zhTW = {
     tradeStatusSettling: "結算中",
     tradeStatusSettled: "已結算",
     tradeStatusNotFound: "未找到",
-  },
-  phase2: {
-    detailBody: `目前形式下，ERCS-20 池在鏈上以固定庫存初始化。由於不會像成熟交易場所那樣持續補充流動性，在流動性稀薄或大額成交時，價格可能出現劇烈波動。
-
-為因應此關鍵弱點，專案將從單一 AMM 池演進為完整的去中心化交易所體系，以提供可延續的流動性與更深的市場深度。
-
-Orbix 與 OBX（說明 / 風險揭露）
-
-交易所：Orbix（網站：orbix.exchange）是規劃在 ERCS-20 生態中擴展流動性的去中心化交易所，旨在提供更深的市場深度，並隨時間推移承載現貨、衍生性商品與激勵機制的執行層。
-
-協議代幣：Orbix DAO（符號：OBX）是面向 ERCS-20 生態導入的首個代幣，擬用於交易所階段的質押／挖礦計畫、手續費分配及更廣義的生態激勵（最終機制以正式主網版本為準）。
-
-實驗定位：Orbix 與 OBX 構成 ERCS-20「實驗沙盒」，用於在真實市場條件下驗證「流動性主權」、手續費回流與非稀釋融資敘事的可行性與邊界。
-
-高風險提示：本專案處於積極開發與實驗階段，可能存在智慧合約風險、機制／設計風險、流動性風險及劇烈價格波動。參與前請自行研究並充分理解規則與風險。請審慎參與並量力而為。本儲存庫任何內容均不構成投資建議。`,
-    detailRoadmap: `我們分兩個階段交付：
-
-第一階段：類 Uniswap 的兌換體驗（優先做前端）
-建置前端與可互動的兌換頁面，讓使用者能便捷地以報價資產兌換 ERCS20。本階段側重可用性與交易入口體驗：使用者無需理解合約內部細節即可可靠地完成交易。
-
-第二階段：類 dYdX 的去中心化交易所（現貨 + 合約）+ 質押挖礦
-部署更完整的 DEX：
-• 支援現貨與合約交易。
-• 採用類 dYdX 的「鏈下簽章 + 鏈上結算」流程（訂單在鏈下簽章，隨後在鏈上校驗並結算）。
-• 增加質押與挖礦：使用者質押協議代幣參與挖礦。
-• 手續費分配：交易所手續費分為兩部分——一部分用於專案／平台營運，另一部分透過質押平台分配給挖礦獎勵。
-
-從務實的交易入口起步，再逐步升級為可延續承載流動性、衍生性商品與激勵的場域，社群可以更早使用與驗證，並隨時間形成更健康的流動性與獎勵閉環。`,
-    spot: {
-      title: "現貨",
-    },
-    perps: {
-      title: "合約",
-    },
-    pools: {
-      title: "流動性池",
-    },
   },
   poolsPage: {
     myStaked: "我的質押",

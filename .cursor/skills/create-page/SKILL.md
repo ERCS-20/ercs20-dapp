@@ -1,6 +1,6 @@
 ---
 name: create-page
-description: Adds a Next.js App Router page for ERCS-20 dApp with i18n, SiteLayout, and ui.mdc widths. Use for new routes or Phase 2 placeholders.
+description: Adds a Next.js App Router page for ERCS-20 dApp with i18n, SiteLayout, and ui.mdc widths. Use for new routes.
 ---
 
 # Create Page
@@ -24,7 +24,6 @@ description: Adds a Next.js App Router page for ERCS-20 dApp with i18n, SiteLayo
 |------|-------|-----------|
 | Swap/form | `max-w-[480px] px-4 py-8 sm:py-12` | `swap-card.tsx` |
 | Marketing | `max-w-6xl px-6 sm:px-8` | `home-view.tsx` |
-| Phase 2 | `max-w-2xl` + roadmap card | `roadmap-placeholder.tsx` |
 
 ## Template
 

@@ -159,7 +159,6 @@ export function ProfileSpotDepositsTable() {
 
   return (
     <ProfilePaginatedTableSection
-      title={t("profile.spotDepositHistory")}
       showFilters={showFilters}
       isLoading={isLoading}
       totalCount={totalCount}

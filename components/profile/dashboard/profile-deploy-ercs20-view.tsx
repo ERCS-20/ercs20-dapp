@@ -1,16 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { CheckCircle2Icon, RocketIcon } from "lucide-react";
+import { CheckCircle2Icon, CircleHelpIcon, RocketIcon } from "lucide-react";
+import { Popover as PopoverPrimitive } from "radix-ui";
 import { formatUnits, parseUnits } from "viem";
 import { toast } from "sonner";
 import { useChainId, useWaitForTransactionReceipt, useWriteContract } from "wagmi";
 
-import { ProfileBackLink } from "@/components/profile/shared/profile-back-link";
 import { ProfileFormCardShell } from "@/components/profile/shared/profile-form-card-shell";
 import { ProfileFormHeader } from "@/components/profile/shared/profile-form-header";
 import { ProfileTransferAddressBlock } from "@/components/profile/shared/profile-transfer-dialog-parts";
-import { profileDetailSectionClass } from "@/components/profile/shell/profile-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,7 +22,6 @@ import {
 } from "@/lib/config/swap-target";
 import { ercs20FactoryAbi } from "@/lib/contracts/abis";
 import { getErcs20CreateFromReceipt } from "@/lib/contracts/ercs20-factory";
-import { ProfileRoutes } from "@/lib/profile/routes";
 import { buyAmountOut } from "@/lib/swap/amount-out";
 import { cn } from "@/lib/utils";
 import { formatBalance } from "@/lib/utils/format/balance";
@@ -296,16 +294,9 @@ export function ProfileDeployErcs20View() {
 
   if (!configured) {
     return (
-      <section className={profileDetailSectionClass}>
-        <ProfileBackLink
-          href={ProfileRoutes.dashboard}
-          label={t("profile.backToDashboard")}
-          className="mb-4"
-        />
-        <p className="text-muted-foreground text-center text-sm">
-          {t("swap.envNotConfigured")}
-        </p>
-      </section>
+      <p className="text-muted-foreground text-center text-sm">
+        {t("swap.envNotConfigured")}
+      </p>
     );
   }
 
@@ -313,13 +304,6 @@ export function ProfileDeployErcs20View() {
     const withToken = "tokenAddress" in deployResult;
 
     return (
-      <section className={profileDetailSectionClass}>
-        <ProfileBackLink
-          href={ProfileRoutes.dashboard}
-          label={t("profile.backToDashboard")}
-          className="mb-4"
-        />
-
         <ProfileFormCardShell>
               <div className="flex flex-col items-center text-center">
                 <div
@@ -412,210 +396,232 @@ export function ProfileDeployErcs20View() {
                 {t("ercs20.deployAnother")}
               </Button>
         </ProfileFormCardShell>
-      </section>
     );
   }
 
   return (
-    <section className={profileDetailSectionClass}>
-      <ProfileBackLink
-        href={ProfileRoutes.dashboard}
-        label={t("profile.backToDashboard")}
-        className="mb-4"
+    <ProfileFormCardShell>
+      <ProfileFormHeader
+        icon={<RocketIcon aria-hidden />}
+        title={t("profile.deployErcs20")}
+        description={t("profile.deployErcs20CardDesc")}
       />
 
-      <ProfileFormCardShell>
-            <ProfileFormHeader
-              icon={<RocketIcon aria-hidden />}
-              title={t("profile.deployErcs20")}
-              description={t("profile.deployErcs20CardDesc")}
+      <div className="space-y-4">
+        <div className="bg-muted/50 border-border/60 grid grid-cols-1 gap-3 rounded-2xl border p-3.5 sm:grid-cols-2 sm:p-4">
+          <div className="min-w-0 space-y-1.5">
+            <Label htmlFor="fc-name" className="text-muted-foreground text-xs font-medium sm:text-sm">
+              {t("ercs20.name")}
+            </Label>
+            <Input
+              id="fc-name"
+              placeholder="Example Corp"
+              value={nameStr}
+              aria-invalid={deployErrors.includes("name")}
+              onChange={(e) => {
+                setNameStr(e.target.value);
+                setDeployErrors((prev) => prev.filter((err) => err !== "name"));
+              }}
+              className={cn(
+                "h-11 rounded-xl",
+                deployErrors.includes("name") && "border-destructive"
+              )}
             />
+            {deployErrors.includes("name") ? (
+              <InlineFieldError>{t("ercs20.toastNeedNameDesc")}</InlineFieldError>
+            ) : null}
+          </div>
 
-            <div className="bg-muted/50 border-border/60 space-y-3.5 rounded-2xl border p-3.5 sm:p-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="fc-name" className="text-muted-foreground text-xs sm:text-sm">
-                  {t("ercs20.name")}
-                </Label>
-                <Input
-                  id="fc-name"
-                  placeholder="Example Corp"
-                  value={nameStr}
-                  aria-invalid={deployErrors.includes("name")}
-                  onChange={(e) => {
-                    setNameStr(e.target.value);
-                    setDeployErrors((prev) => prev.filter((err) => err !== "name"));
-                  }}
-                  className={cn(
-                    "h-11 rounded-xl",
-                    deployErrors.includes("name") && "border-destructive"
-                  )}
-                />
-                {deployErrors.includes("name") ? (
-                  <InlineFieldError>{t("ercs20.toastNeedNameDesc")}</InlineFieldError>
-                ) : null}
-              </div>
+          <div className="min-w-0 space-y-1.5">
+            <Label htmlFor="fc-symbol" className="text-muted-foreground text-xs font-medium sm:text-sm">
+              {t("ercs20.symbol")}
+            </Label>
+            <Input
+              id="fc-symbol"
+              placeholder="EXMPL"
+              autoCapitalize="characters"
+              autoCorrect="off"
+              spellCheck={false}
+              value={symbolStr}
+              aria-invalid={deployErrors.includes("symbol")}
+              onChange={(e) => {
+                setSymbolStr(e.target.value.toUpperCase());
+                setDeployErrors((prev) => prev.filter((err) => err !== "symbol"));
+              }}
+              className={cn(
+                "h-11 rounded-xl",
+                deployErrors.includes("symbol") && "border-destructive"
+              )}
+            />
+            {deployErrors.includes("symbol") ? (
+              <InlineFieldError>{t("ercs20.toastNeedSymbolDesc")}</InlineFieldError>
+            ) : null}
+          </div>
+        </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="fc-symbol" className="text-muted-foreground text-xs sm:text-sm">
-                  {t("ercs20.symbol")}
-                </Label>
-                <Input
-                  id="fc-symbol"
-                  placeholder="EXMPL"
-                  autoCapitalize="characters"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  value={symbolStr}
-                  aria-invalid={deployErrors.includes("symbol")}
-                  onChange={(e) => {
-                    setSymbolStr(e.target.value.toUpperCase());
-                    setDeployErrors((prev) => prev.filter((err) => err !== "symbol"));
-                  }}
-                  className={cn(
-                    "h-11 rounded-xl",
-                    deployErrors.includes("symbol") && "border-destructive"
-                  )}
-                />
-                {deployErrors.includes("symbol") ? (
-                  <InlineFieldError>{t("ercs20.toastNeedSymbolDesc")}</InlineFieldError>
-                ) : null}
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="fc-supply" className="text-muted-foreground text-xs sm:text-sm">
-                  {t("ercs20.totalSupply")}
-                </Label>
-                <Input
-                  id="fc-supply"
-                  placeholder="100000000"
-                  inputMode="decimal"
-                  value={supplyStr}
-                  aria-invalid={deployErrors.includes("supply")}
-                  onChange={(e) => {
-                    setSupplyStr(sanitizeDecimal18(e.target.value));
-                    setDeployErrors((prev) => prev.filter((err) => err !== "supply"));
-                  }}
-                  className={cn(
-                    "h-11 rounded-xl",
-                    deployErrors.includes("supply") && "border-destructive"
-                  )}
-                />
-                {deployErrors.includes("supply") ? (
-                  <InlineFieldError>{t("ercs20.toastNeedSupplyDesc")}</InlineFieldError>
-                ) : null}
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="fc-seed" className="text-muted-foreground text-xs sm:text-sm">
-                  {t("ercs20.seedQuote")}
-                </Label>
-                <Input
-                  id="fc-seed"
-                  placeholder="100000"
-                  inputMode="decimal"
-                  value={seedStr}
-                  aria-invalid={deployErrors.includes("seed")}
-                  onChange={(e) => {
-                    setSeedStr(sanitizeDecimal18(e.target.value));
-                    setDeployErrors((prev) => prev.filter((err) => err !== "seed"));
-                  }}
-                  className={cn(
-                    "h-11 rounded-xl",
-                    deployErrors.includes("seed") && "border-destructive"
-                  )}
-                />
-                {deployErrors.includes("seed") ? (
-                  <InlineFieldError>{t("ercs20.toastNeedSeedDesc")}</InlineFieldError>
-                ) : null}
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="fc-price" className="text-muted-foreground text-xs sm:text-sm">
-                  {t("ercs20.price")}
-                </Label>
-                <Input
-                  id="fc-price"
-                  readOnly
-                  value={priceDisplay ?? ""}
-                  placeholder={t("ercs20.pricePlaceholder")}
-                  className="text-muted-foreground h-11 rounded-xl tabular-nums"
-                  aria-live="polite"
-                />
-              </div>
-            </div>
-
-            <div className="mt-4 space-y-1.5">
-              <Label htmlFor="fc-buy" className="text-muted-foreground text-xs sm:text-sm">
-                {t("ercs20.buyAmount")}
+        <div className="bg-muted/50 border-border/60 space-y-3 rounded-2xl border p-3.5 sm:p-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="min-w-0 space-y-1.5">
+              <Label htmlFor="fc-supply" className="text-muted-foreground text-xs font-medium sm:text-sm">
+                {t("ercs20.totalSupply")}
               </Label>
               <Input
-                id="fc-buy"
+                id="fc-supply"
+                placeholder="100000000"
                 inputMode="decimal"
-                value={buyStr}
-                aria-invalid={deployErrors.includes("buy")}
-                aria-describedby="fc-buy-hint"
+                value={supplyStr}
+                aria-invalid={deployErrors.includes("supply")}
                 onChange={(e) => {
-                  setBuyStr(sanitizeDecimal18(e.target.value));
-                  setDeployErrors((prev) => prev.filter((err) => err !== "buy"));
+                  setSupplyStr(sanitizeDecimal18(e.target.value));
+                  setDeployErrors((prev) => prev.filter((err) => err !== "supply"));
                 }}
                 className={cn(
                   "h-11 rounded-xl",
-                  deployErrors.includes("buy") && "border-destructive"
+                  deployErrors.includes("supply") && "border-destructive"
                 )}
               />
-              <div className="text-muted-foreground flex justify-between gap-4 text-xs">
-                <span>{t("ercs20.expectedOut")}</span>
-                <span className="text-foreground text-right font-medium tabular-nums">
-                  {expectedBuy == null
-                    ? "—"
-                    : `${formatBalance(expectedBuy, DECIMALS)}${symbolStr.trim() ? ` ${symbolStr.trim()}` : ""}`}
-                </span>
-              </div>
-              <p id="fc-buy-hint" className="text-muted-foreground text-xs leading-snug">
-                {t("ercs20.buyAmountHint")}
-              </p>
-              {deployErrors.includes("buy") ? (
-                <InlineFieldError>{t("ercs20.toastNeedBuyDesc")}</InlineFieldError>
+              {deployErrors.includes("supply") ? (
+                <InlineFieldError>{t("ercs20.toastNeedSupplyDesc")}</InlineFieldError>
               ) : null}
             </div>
 
-            <div className="mt-4">
-              {address ? (
-                <ProfileTransferAddressBlock
-                  id="fc-owner"
-                  label={t("ercs20.ownerAddress")}
-                  value={address}
-                  hint={t("ercs20.hint")}
-                                  />
-              ) : (
-                <div
-                  className={cn(
-                    "rounded-xl border border-dashed px-3.5 py-3 text-sm",
-                    deployErrors.includes("wallet")
-                      ? "border-destructive/40 bg-destructive/5 text-destructive"
-                      : "border-primary/20 bg-primary/5 text-muted-foreground"
-                  )}
-                >
-                  {deployErrors.includes("wallet")
-                    ? t("ercs20.toastNeedWalletDesc")
-                    : t("profile.notConnected")}
-                </div>
-              )}
+            <div className="min-w-0 space-y-1.5">
+              <div className="flex items-center gap-1">
+                <Label htmlFor="fc-seed" className="text-muted-foreground text-xs font-medium sm:text-sm">
+                  {t("ercs20.seedQuote")}
+                </Label>
+                <PopoverPrimitive.Root>
+                  <PopoverPrimitive.Trigger asChild>
+                    <button
+                      type="button"
+                      aria-label={t("ercs20.seedQuoteHelpLabel")}
+                      className="text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex size-6 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:outline-none"
+                    >
+                      <CircleHelpIcon className="size-4" aria-hidden />
+                    </button>
+                  </PopoverPrimitive.Trigger>
+                  <PopoverPrimitive.Portal>
+                    <PopoverPrimitive.Content
+                      side="top"
+                      align="start"
+                      sideOffset={6}
+                      className="border-border bg-popover text-popover-foreground z-50 max-w-64 rounded-lg border px-3 py-2 text-left text-xs leading-snug shadow-md"
+                    >
+                      {t("ercs20.seedQuoteHelp")}
+                    </PopoverPrimitive.Content>
+                  </PopoverPrimitive.Portal>
+                </PopoverPrimitive.Root>
+              </div>
+              <Input
+                id="fc-seed"
+                placeholder="100000"
+                inputMode="decimal"
+                value={seedStr}
+                aria-invalid={deployErrors.includes("seed")}
+                onChange={(e) => {
+                  setSeedStr(sanitizeDecimal18(e.target.value));
+                  setDeployErrors((prev) => prev.filter((err) => err !== "seed"));
+                }}
+                className={cn(
+                  "h-11 rounded-xl",
+                  deployErrors.includes("seed") && "border-destructive"
+                )}
+              />
+              {deployErrors.includes("seed") ? (
+                <InlineFieldError>{t("ercs20.toastNeedSeedDesc")}</InlineFieldError>
+              ) : null}
             </div>
+          </div>
 
-            <Button
-              type="button"
-              disabled={busy}
-              className="mt-4 h-11 w-full rounded-xl text-base"
-              onClick={handleDeployClick}
+          <div
+            className="border-border/60 flex flex-col gap-1 border-t pt-3 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-3"
+            aria-live="polite"
+          >
+            <span className="text-muted-foreground text-xs font-medium">{t("ercs20.price")}</span>
+            <span
+              className={cn(
+                "tabular-nums text-sm font-semibold sm:text-right",
+                priceDisplay ? "text-primary" : "text-muted-foreground font-normal"
+              )}
             >
-              {busy
-                ? isConfirming
-                  ? t("swap.confirming")
-                  : t("swap.confirmWallet")
-                : t("ercs20.submit")}
-            </Button>
-      </ProfileFormCardShell>
-    </section>
+              {priceDisplay ?? t("ercs20.pricePlaceholder")}
+            </span>
+          </div>
+        </div>
+
+        <div className="bg-muted/50 border-border/60 space-y-2 rounded-2xl border p-3.5 sm:p-4">
+          <Label htmlFor="fc-buy" className="text-muted-foreground text-xs font-medium sm:text-sm">
+            {t("ercs20.buyAmount")}
+          </Label>
+          <Input
+            id="fc-buy"
+            inputMode="decimal"
+            value={buyStr}
+            aria-invalid={deployErrors.includes("buy")}
+            aria-describedby="fc-buy-hint"
+            onChange={(e) => {
+              setBuyStr(sanitizeDecimal18(e.target.value));
+              setDeployErrors((prev) => prev.filter((err) => err !== "buy"));
+            }}
+            className={cn(
+              "h-11 rounded-xl",
+              deployErrors.includes("buy") && "border-destructive"
+            )}
+          />
+          <div className="flex items-center justify-between gap-3 text-sm">
+            <span className="text-muted-foreground text-xs font-medium">
+              {t("ercs20.expectedOut")}
+            </span>
+            <span className="text-foreground min-w-0 truncate text-right text-xs font-semibold tabular-nums">
+              {expectedBuy == null
+                ? "—"
+                : `${formatBalance(expectedBuy, DECIMALS)}${symbolStr.trim() ? ` ${symbolStr.trim()}` : ""}`}
+            </span>
+          </div>
+          <p id="fc-buy-hint" className="text-muted-foreground text-[11px] leading-snug">
+            {t("ercs20.buyAmountHint")}
+          </p>
+          {deployErrors.includes("buy") ? (
+            <InlineFieldError>{t("ercs20.toastNeedBuyDesc")}</InlineFieldError>
+          ) : null}
+        </div>
+
+        {address ? (
+          <ProfileTransferAddressBlock
+            id="fc-owner"
+            label={t("ercs20.ownerAddress")}
+            value={address}
+            hint={t("ercs20.hint")}
+          />
+        ) : (
+          <p
+            className={cn(
+              "rounded-xl border border-dashed px-3.5 py-3 text-sm",
+              deployErrors.includes("wallet")
+                ? "border-destructive/30 bg-destructive/5 text-muted-foreground"
+                : "border-primary/20 bg-primary/5 text-muted-foreground"
+            )}
+            role={deployErrors.includes("wallet") ? "alert" : undefined}
+          >
+            {deployErrors.includes("wallet")
+              ? t("ercs20.toastNeedWalletDesc")
+              : t("profile.notConnected")}
+          </p>
+        )}
+
+        <Button
+          type="button"
+          disabled={busy}
+          className="h-11 w-full rounded-xl text-base"
+          onClick={handleDeployClick}
+        >
+          {busy
+            ? isConfirming
+              ? t("swap.confirming")
+              : t("swap.confirmWallet")
+            : t("ercs20.submit")}
+        </Button>
+      </div>
+    </ProfileFormCardShell>
   );
 }

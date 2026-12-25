@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function ProfilePerpsAccountsPage() {
-  return <ProfilePerpsBalancesTable />;
+  return <ProfilePerpsBalancesTable showTitle={false} />;
 }

@@ -162,7 +162,6 @@ export function ProfilePerpsDepositsTable() {
 
   return (
     <ProfilePaginatedTableSection
-      title={t("profile.perpsDepositHistory")}
       showFilters={showFilters}
       isLoading={isLoading}
       totalCount={totalCount}

@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 
+import { ProfileBalancesEmpty } from "@/components/profile/shared/profile-balances-empty";
 import { buttonVariants } from "@/components/ui/button";
 import {
   Table,
@@ -78,6 +79,32 @@ function statusBadgeClass(status: string): string {
   }
 }
 
+function BalancesTableHeader() {
+  const { t } = useI18n();
+
+  return (
+    <TableHeader>
+      <TableRow className="hover:bg-transparent">
+        <TableHead className="text-muted-foreground min-w-[10rem] text-xs">
+          {t("profile.asset")}
+        </TableHead>
+        <TableHead className="text-muted-foreground min-w-[7.5rem] text-xs">
+          {t("profile.availableBalance")}
+        </TableHead>
+        <TableHead className="text-muted-foreground min-w-[7.5rem] text-xs">
+          {t("profile.frozenBalance")}
+        </TableHead>
+        <TableHead className="text-muted-foreground min-w-[5.5rem] text-xs">
+          {t("profile.balanceStatus")}
+        </TableHead>
+        <TableHead className="text-muted-foreground w-[6rem] text-xs">
+          {t("profile.actions")}
+        </TableHead>
+      </TableRow>
+    </TableHeader>
+  );
+}
+
 function BalanceRow({ row }: { row: UserBalancesRsp }) {
   const { t } = useI18n();
 
@@ -135,56 +162,50 @@ function BalanceRow({ row }: { row: UserBalancesRsp }) {
 export function ProfileSpotBalancesTable({
   titleKey = "profile.accounts",
   emptyKey = "profile.emptySpotBalances",
+  showTitle = true,
 }: {
   titleKey?: string;
   emptyKey?: string;
+  showTitle?: boolean;
 }) {
   const { t } = useI18n();
   const { isAuthenticated } = useAuth();
   const { data, isLoading } = useUserBalancesList({ enabled: isAuthenticated });
 
   const balances = data ?? [];
+  const showRows = isAuthenticated && !isLoading && balances.length > 0;
 
   return (
     <section className={profileTableSectionClass}>
-      <h2 className="text-foreground text-base font-medium">{t(titleKey)}</h2>
+      {showTitle ? (
+        <h2 className="text-foreground text-base font-medium">{t(titleKey)}</h2>
+      ) : null}
 
-      {!isAuthenticated ? (
-        <p className="text-muted-foreground mt-6 text-sm">{t(emptyKey)}</p>
-      ) : isLoading ? (
-        <p className="text-muted-foreground mt-6 text-sm">{t("swap.loading")}</p>
-      ) : balances.length === 0 ? (
-        <p className="text-muted-foreground mt-6 text-sm">{t(emptyKey)}</p>
-      ) : (
-        <div className={profileTableWrapClass}>
-          <Table className={profileTableClass}>
-            <TableHeader>
+      <div className={showTitle ? profileTableWrapClass : "w-full min-w-0"}>
+        <Table className={profileTableClass}>
+          <BalancesTableHeader />
+          <TableBody>
+            {!isAuthenticated || (!isLoading && balances.length === 0) ? (
+              <ProfileBalancesEmpty
+                colSpan={5}
+                message={t(emptyKey)}
+                href={ProfileRoutes.deposit}
+                actionLabel={t("profile.deposit")}
+              />
+            ) : isLoading ? (
               <TableRow className="hover:bg-transparent">
-                <TableHead className="text-muted-foreground min-w-[10rem] text-xs">
-                  {t("profile.asset")}
-                </TableHead>
-                <TableHead className="text-muted-foreground min-w-[7.5rem] text-xs">
-                  {t("profile.availableBalance")}
-                </TableHead>
-                <TableHead className="text-muted-foreground min-w-[7.5rem] text-xs">
-                  {t("profile.frozenBalance")}
-                </TableHead>
-                <TableHead className="text-muted-foreground min-w-[5.5rem] text-xs">
-                  {t("profile.balanceStatus")}
-                </TableHead>
-                <TableHead className="text-muted-foreground w-[6rem] text-xs">
-                  {t("profile.actions")}
-                </TableHead>
+                <TableCell colSpan={5} className="text-muted-foreground h-24 text-center text-sm">
+                  {t("swap.loading")}
+                </TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {balances.map((row) => (
+            ) : showRows ? (
+              balances.map((row) => (
                 <BalanceRow key={`${row.tokenAddress}-${row.symbol}`} row={row} />
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+              ))
+            ) : null}
+          </TableBody>
+        </Table>
+      </div>
     </section>
   );
 }
