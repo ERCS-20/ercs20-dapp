@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import { usePathname } from "next/navigation";
 
 import { AppHeader } from "@/components/layout/app-header";
-import { SwapNodeMesh } from "@/components/swap/swap-node-mesh";
 
 export function SiteLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -17,10 +16,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
         aria-hidden
       />
       {swapGlow ? (
-        <>
-          <div className="swap-page-glow pointer-events-none fixed inset-0 -z-10" aria-hidden />
-          <SwapNodeMesh />
-        </>
+        <div className="swap-page-glow pointer-events-none fixed inset-0 -z-10" aria-hidden />
       ) : null}
       <div
         className="page-surface-grid pointer-events-none fixed inset-0 -z-10 opacity-50"

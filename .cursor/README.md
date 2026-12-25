@@ -1,4 +1,4 @@
-# Cursor 配置（ERCS-20 / Orbix dApp）
+# Cursor 配置（ERCS-20 / Orbix web）
 
 ## 优先级
 
