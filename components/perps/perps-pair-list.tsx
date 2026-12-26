@@ -7,6 +7,7 @@ import { GripVerticalIcon, SearchIcon } from "lucide-react";
 import { PerpsFavoriteButton } from "@/components/perps/perps-favorite-button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { readMarketPairEnginePriceDecimal } from "@/lib/market/engine-price-decimal";
 import { calcOpenCloseChange } from "@/lib/market/market-stats";
 import { formatPercentChange, formatSubscriptPrice } from "@/lib/utils/price";
 import {
@@ -24,19 +25,11 @@ import {
 } from "@/services/perps/market/hooks";
 import type { MarketPairRsp } from "@/services/perps/market/types";
 import {
-  usePairsByIds,
   useReorderUserPairs,
   useUserPairs,
 } from "@/services/perps/orders/hooks";
-import type { PairRsp } from "@/services/perps/orders/types";
 
 const MARKET_PAIR_PAGE_SIZE = 100;
-
-function decimalMap(pairs: Map<number, PairRsp>): Map<number, number> {
-  const map = new Map<number, number>();
-  for (const [id, pair] of pairs) map.set(id, pair.enginePriceDecimal);
-  return map;
-}
 
 function filterMarketPairs(pairs: MarketPairRsp[], query: string): MarketPairRsp[] {
   const q = query.trim().toLowerCase();
@@ -152,14 +145,12 @@ function PairRow({
 function PairListItems({
   pairs,
   activePair,
-  enginePriceDecimalMap,
   emptyMessage,
   reorderable,
   onReorder,
 }: {
   pairs: MarketPairRsp[];
   activePair: PerpsPair;
-  enginePriceDecimalMap: Map<number, number>;
   emptyMessage: string;
   reorderable?: boolean;
   onReorder?: (fromPairId: number, toPairId: number) => void;
@@ -175,9 +166,10 @@ function PairListItems({
   return (
     <ul className="p-1.5">
       {pairs.map((p) => {
-        const enginePriceDecimal =
-          enginePriceDecimalMap.get(p.pairId) ??
-          (p.pairId === activePair.pairId ? activePair.enginePriceDecimal : undefined);
+        const enginePriceDecimal = readMarketPairEnginePriceDecimal(
+          p,
+          p.pairId === activePair.pairId ? activePair.enginePriceDecimal : undefined
+        );
 
         return (
           <PairRow
@@ -265,17 +257,6 @@ export function PerpsPairList({
       .map((id) => byId.get(id))
       .filter((p): p is MarketPairRsp => p != null);
   }, [favoriteMarketData?.pairs, favoritePairIds]);
-
-  const allPairIds = useMemo(() => allPairs.map((p) => p.pairId), [allPairs]);
-  const allPairsById = usePairsByIds(allPairIds);
-  const favoritePairsById = usePairsByIds(favoritePairIds, {
-    enabled: showFavorites && isAuthenticated && favoritePairIds.length > 0,
-  });
-  const allDecimals = useMemo(() => decimalMap(allPairsById), [allPairsById]);
-  const favoriteDecimals = useMemo(
-    () => decimalMap(favoritePairsById),
-    [favoritePairsById]
-  );
 
   const allFiltered = useMemo(
     () => filterMarketPairs(allPairs, query),
@@ -369,7 +350,6 @@ export function PerpsPairList({
                 <PairListItems
                   pairs={favoritesFiltered}
                   activePair={activePair}
-                  enginePriceDecimalMap={favoriteDecimals}
                   emptyMessage={
                     query.trim() ? t("perps.noPairsFound") : t("perps.emptyFavorites")
                   }
@@ -393,7 +373,6 @@ export function PerpsPairList({
                 <PairListItems
                   pairs={allFiltered}
                   activePair={activePair}
-                  enginePriceDecimalMap={allDecimals}
                   emptyMessage={t("perps.noPairsFound")}
                 />
               )}

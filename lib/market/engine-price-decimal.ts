@@ -14,6 +14,21 @@ export function enginePriceToNumber(
   return Number(bi) / divisor;
 }
 
+/** Read `enginePriceDecimal` from market pair rows (camelCase or snake_case). */
+export function readMarketPairEnginePriceDecimal(
+  pair: {
+    enginePriceDecimal?: number;
+    engine_price_decimal?: number;
+  },
+  fallback?: number
+): number | undefined {
+  return (
+    resolveEnginePriceDecimal(pair.enginePriceDecimal) ??
+    resolveEnginePriceDecimal(pair.engine_price_decimal) ??
+    fallback
+  );
+}
+
 /** Read `enginePriceDecimal` from orders `PairRsp` (camelCase or snake_case). */
 export function resolveEnginePriceDecimal(value: unknown): number | undefined {
   const n =

@@ -1,13 +1,15 @@
 "use client";
 
-import { useMemo } from "react";
-import { useQueries, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 
-import { parsePairCode } from "@/lib/spot/pair-api";
 import { useApiMutation, useApiQuery } from "@/lib/api/hooks";
 import { apiBigIntToString } from "@/lib/utils/coerce-bigint";
 import { addUserPair, applyWithdraw, cancelOrder, deleteUserPair, getOrderSalt, getPairByCode, listOrders, listOrdersCancelHistory, listOrdersTradeHistoryByOrder, listUserPairs, paginationOrdersHistory, paginationOrdersTradeHistory, placeOrder, reorderUserPairs } from "@/services/spot/orders/api";
-import type { MarketPairRsp } from "@/services/spot/market/types";
+import {
+  getSpotPairsByCodes,
+  peekSpotPairsByCodes,
+  type SpotPairCodeCache,
+} from "@/services/spot/orders/pairs-by-codes";
 import type {
   CancelOrderReq,
   OrderSaltRsp,
@@ -20,6 +22,7 @@ import type {
   OrdersTradeHistoryOrderListReq,
   OrdersTradeHistoryPaginationReq,
   OrdersTradeHistoryPaginationRsp,
+  GetPairByCodeReq,
   PairRsp,
   PlaceOrderReq,
   UserPairAddReq,
@@ -54,40 +57,36 @@ export function usePairByCode(
   });
 }
 
-/** pairId → enginePriceDecimal from orders `getPairByCode` (shared react-query cache). */
-export function usePairEnginePriceDecimalMap(marketPairs: MarketPairRsp[]) {
-  const lookups = useMemo(() => {
-    const items: { pairId: number; base: string; quote: string }[] = [];
-    const seenPairIds = new Set<number>();
+export function spotPairsByCodesQueryKey(pairs: readonly GetPairByCodeReq[]) {
+  const codes = pairs
+    .map((pair) => `${pair.baseToken.trim().toUpperCase()}_${pair.quoteToken.trim().toUpperCase()}`)
+    .filter((code) => code !== "_")
+    .sort();
+  return ["spot", "orders", "pairs", "codes", codes] as const;
+}
 
-    for (const row of marketPairs) {
-      if (seenPairIds.has(row.pairId)) continue;
-      seenPairIds.add(row.pairId);
+/**
+ * Dashboard pair lookup via localStorage, then `POST /pairs/codes` for misses.
+ * Cached fields: pairId, pairCode, enginePriceDecimal, issuePrice.
+ */
+export function useSpotPairsByCodes(
+  pairs: readonly GetPairByCodeReq[],
+  options?: { enabled?: boolean; notifyError?: boolean }
+) {
+  const { enabled = true, notifyError = false } = options ?? {};
+  const reqs = pairs.filter((pair) => pair.baseToken.trim() && pair.quoteToken.trim());
 
-      const parsed = parsePairCode(row.code);
-      if (!parsed) continue;
-      items.push({ pairId: row.pairId, base: parsed.base, quote: parsed.quote });
-    }
-    return items;
-  }, [marketPairs]);
-
-  const queries = useQueries({
-    queries: lookups.map(({ base, quote }) => ({
-      queryKey: pairByCodeQueryKey(base, quote),
-      queryFn: () => getPairByCode({ baseToken: base, quoteToken: quote }),
-      staleTime: 60_000,
-      retry: false,
-    })),
+  return useApiQuery<{ pairs: SpotPairCodeCache[] }>({
+    queryKey: spotPairsByCodesQueryKey(reqs),
+    queryFn: async () => ({ pairs: await getSpotPairsByCodes(reqs) }),
+    placeholderData: () => {
+      const cached = peekSpotPairsByCodes(reqs);
+      return cached.length > 0 ? { pairs: cached } : undefined;
+    },
+    enabled: enabled && reqs.length > 0,
+    notifyError,
+    staleTime: 60_000,
   });
-
-  return useMemo(() => {
-    const map = new Map<number, number>();
-    lookups.forEach(({ pairId }, i) => {
-      const dec = queries[i]?.data?.enginePriceDecimal;
-      if (typeof dec === "number") map.set(pairId, dec);
-    });
-    return map;
-  }, [lookups, queries]);
 }
 
 /** Fetch a fresh order/withdraw salt before EIP-712 signing. */

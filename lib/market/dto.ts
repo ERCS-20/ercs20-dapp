@@ -9,7 +9,7 @@ export type MarketPairRsp = {
   sequence?: number;
   open: ApiBigInt;
   close: ApiBigInt;
-  /** Matching-engine price scale (÷ 10^enginePriceDecimal). Omitted on some API versions. */
+  /** Matching-engine price scale (÷ 10^enginePriceDecimal). */
   enginePriceDecimal?: number;
   engine_price_decimal?: number;
 };

@@ -11,13 +11,11 @@ import {
 } from "@/components/profile/dashboard/profile-dashboard-balances";
 import { ProfileDashboardSectionHeader } from "@/components/profile/dashboard/profile-dashboard-section-header";
 import { publicEnv } from "@/lib/config/public-env";
-import { useApiQuery } from "@/lib/api/hooks";
 import { ProfileRoutes } from "@/lib/profile/routes";
 import { usePerpsUserBalancesList } from "@/services/perps/accounts/hooks";
 import { useUserBalancesList } from "@/services/spot/accounts/hooks";
 import { useMarketPairsByIds } from "@/services/spot/market/hooks";
-import { listPairsByCodes } from "@/services/spot/orders/api";
-import type { PairsCodesRsp } from "@/services/spot/orders/types";
+import { useSpotPairsByCodes } from "@/services/spot/orders/hooks";
 import type { UserBalancesRsp } from "@/services/spot/accounts/types";
 import { useAuth } from "@/providers/auth-provider";
 import { useI18n } from "@/providers/i18n-provider";
@@ -88,17 +86,13 @@ function AccountTileBody({
 
 function useSpotAccountBalance(rows: UserBalancesRsp[], enabled: boolean) {
   const symbols = useMemo(() => spotBaseSymbols(rows), [rows]);
-  const codes = useApiQuery<PairsCodesRsp>({
-    queryKey: ["spot", "orders", "pairs", "codes", symbols],
-    queryFn: () =>
-      listPairsByCodes({
-        pairs: symbols.map((baseToken) => ({
-          baseToken,
-          quoteToken: publicEnv.spotDefaultQuoteTokenSymbol.trim() || "USDC",
-        })),
-      }),
-    enabled: enabled && symbols.length > 0,
-    staleTime: 60_000,
+  const quoteToken = publicEnv.spotDefaultQuoteTokenSymbol.trim() || "USDC";
+  const pairReqs = useMemo(
+    () => symbols.map((baseToken) => ({ baseToken, quoteToken })),
+    [quoteToken, symbols]
+  );
+  const codes = useSpotPairsByCodes(pairReqs, {
+    enabled: enabled && pairReqs.length > 0,
   });
   const pairIds = useMemo(
     () => (codes.data?.pairs ?? []).map((pair) => pair.id),

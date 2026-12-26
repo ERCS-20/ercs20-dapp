@@ -7,6 +7,7 @@ import { GripVerticalIcon, SearchIcon } from "lucide-react";
 import { SpotFavoriteButton } from "@/components/spot/spot-favorite-button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { readMarketPairEnginePriceDecimal } from "@/lib/market/engine-price-decimal";
 import { calcOpenCloseChange } from "@/lib/market/market-stats";
 import { formatPercentChange, formatSubscriptPrice } from "@/lib/utils/price";
 import {
@@ -24,7 +25,6 @@ import {
 } from "@/services/spot/market/hooks";
 import type { MarketPairRsp } from "@/services/spot/market/types";
 import {
-  usePairEnginePriceDecimalMap,
   useReorderUserPairs,
   useUserPairs,
 } from "@/services/spot/orders/hooks";
@@ -145,14 +145,12 @@ function PairRow({
 function PairListItems({
   pairs,
   activePair,
-  enginePriceDecimalMap,
   emptyMessage,
   reorderable,
   onReorder,
 }: {
   pairs: MarketPairRsp[];
   activePair: SpotPair;
-  enginePriceDecimalMap: Map<number, number>;
   emptyMessage: string;
   reorderable?: boolean;
   onReorder?: (fromPairId: number, toPairId: number) => void;
@@ -168,9 +166,10 @@ function PairListItems({
   return (
     <ul className="p-1.5">
       {pairs.map((p) => {
-        const enginePriceDecimal =
-          enginePriceDecimalMap.get(p.pairId) ??
-          (p.pairId === activePair.pairId ? activePair.enginePriceDecimal : undefined);
+        const enginePriceDecimal = readMarketPairEnginePriceDecimal(
+          p,
+          p.pairId === activePair.pairId ? activePair.enginePriceDecimal : undefined
+        );
 
         return (
           <PairRow
@@ -254,11 +253,6 @@ export function SpotPairList({
       .map((id) => byId.get(id))
       .filter((p): p is MarketPairRsp => p != null);
   }, [favoriteMarketData?.pairs, favoritePairIds]);
-
-  const enginePriceDecimalMap = usePairEnginePriceDecimalMap([
-    ...allPairs,
-    ...favoritePairs,
-  ]);
 
   const allFiltered = useMemo(
     () => filterMarketPairs(allPairs, query),
@@ -345,7 +339,6 @@ export function SpotPairList({
                 <PairListItems
                   pairs={favoritesFiltered}
                   activePair={activePair}
-                  enginePriceDecimalMap={enginePriceDecimalMap}
                   emptyMessage={
                     query.trim() ? t("spot.noPairsFound") : t("spot.emptyFavorites")
                   }
@@ -368,7 +361,6 @@ export function SpotPairList({
                 <PairListItems
                   pairs={allFiltered}
                   activePair={activePair}
-                  enginePriceDecimalMap={enginePriceDecimalMap}
                   emptyMessage={t("spot.noPairsFound")}
                 />
               )}

@@ -5,7 +5,7 @@ import { parseApiBigInt, type ApiBigInt } from "@/lib/utils/coerce-bigint";
 import { formatBalance } from "@/lib/utils/format/balance";
 import type { MarketPairRsp } from "@/services/spot/market/types";
 import type { PerpsUserBalancesRsp } from "@/services/perps/accounts/types";
-import type { PairRsp } from "@/services/spot/orders/types";
+import type { SpotPairCodeCache } from "@/services/spot/orders/pairs-by-codes";
 import type { UserBalancesRsp } from "@/services/spot/accounts/types";
 
 export type DashboardAccountBalance = {
@@ -84,10 +84,10 @@ export function spotBaseSymbols(rows: UserBalancesRsp[]): string[] {
  */
 export function valueSpotBalances(
   rows: UserBalancesRsp[],
-  pairs: PairRsp[],
+  pairs: SpotPairCodeCache[],
   quotes: MarketPairRsp[]
 ): DashboardAccountBalance {
-  const pairBySymbol = new Map<string, PairRsp>();
+  const pairBySymbol = new Map<string, SpotPairCodeCache>();
   for (const pair of pairs) {
     const base = pair.pairCode.split("_")[0]?.toUpperCase();
     if (base) pairBySymbol.set(base, pair);
