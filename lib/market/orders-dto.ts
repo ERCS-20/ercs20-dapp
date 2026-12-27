@@ -3,7 +3,8 @@ import type { ApiBigInt } from "@/lib/utils/coerce-bigint";
 /** Shared order list DTOs used by open-orders formatters (spot + perps). */
 
 export type OrdersRsp = {
-  id: number;
+  /** Order id — Java long; may arrive as bigint/string beyond Number.MAX_SAFE_INTEGER. */
+  id: ApiBigInt;
   pairId: number;
   pairCode: string;
   makerAmount: ApiBigInt;

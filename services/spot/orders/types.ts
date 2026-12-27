@@ -78,7 +78,8 @@ export type WithdrawApplyReq = {
 
 /** Mirrors `exchange.orbix.spot.orders.dto.OrdersRsp`. BigInteger → string in JSON. */
 export type OrdersRsp = {
-  id: number;
+  /** Order id — Java long; json-with-bigint delivers beyond-safe integers as bigint. */
+  id: ApiBigInt;
   pairId: number;
   pairCode: string;
   makerAmount: ApiBigInt;
@@ -167,6 +168,27 @@ export type OrdersCancelHistoryRsp = {
 };
 
 export type OrdersCancelHistoryListRsp = OrdersCancelHistoryRsp[];
+
+/** Mirrors `exchange.orbix.spot.orders.dto.OrdersRefundListReq`. */
+export type OrdersRefundListReq = {
+  orderId: ApiBigInt;
+};
+
+/** Mirrors `exchange.orbix.spot.orders.dto.OrdersRefundRsp`. */
+export type OrdersRefundRsp = {
+  orderId: ApiBigInt;
+  userId: number;
+  pairId: number;
+  tokenAddress: string;
+  amount: ApiBigInt;
+  status: string;
+  /** Unix epoch milliseconds. */
+  createdAt: number;
+  /** Unix epoch milliseconds. */
+  updatedAt: number;
+};
+
+export type OrdersRefundListRsp = OrdersRefundRsp[];
 
 /** Mirrors `exchange.orbix.spot.orders.dto.UserPairRsp`. */
 export type UserPairRsp = {

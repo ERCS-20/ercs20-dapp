@@ -27,10 +27,18 @@ function toEpochMs(value: number | string): number {
   return Number.isNaN(parsed) ? 0 : parsed;
 }
 
+/**
+ * Id-like fields may arrive as number, string, or bigint: json-with-bigint promotes
+ * integers beyond Number.MAX_SAFE_INTEGER (Java longs, e.g. generated order ids) to bigint.
+ */
+function isIdLike(value: unknown): boolean {
+  return typeof value === "number" || typeof value === "string" || typeof value === "bigint";
+}
+
 function isSpotOrderPush(data: unknown): data is SpotWsOrderPush {
   if (data == null || typeof data !== "object") return false;
   const row = data as Record<string, unknown>;
-  return typeof row.id === "number" && typeof row.pairId === "number";
+  return isIdLike(row.id) && isIdLike(row.pairId);
 }
 
 function isSpotFillPush(data: unknown): data is SpotWsFillPush {
@@ -109,9 +117,10 @@ function isOrderFilled(order: OrdersRsp): boolean {
 
 function applyOrderPush(queryClient: QueryClient, push: SpotWsOrderPush): void {
   const next = orderFromPush(push);
+  const nextId = apiBigIntToString(next.id);
   queryClient.setQueryData<OrdersListRsp>(spotOpenOrdersQueryKey, (prev) => {
     const list = prev ?? [];
-    const idx = list.findIndex((row) => row.id === next.id);
+    const idx = list.findIndex((row) => apiBigIntToString(row.id) === nextId);
     if (idx < 0) return [next, ...list];
     const copy = list.slice();
     copy[idx] = next;
@@ -120,11 +129,13 @@ function applyOrderPush(queryClient: QueryClient, push: SpotWsOrderPush): void {
 }
 
 function applyFillPush(queryClient: QueryClient, push: SpotWsFillPush): void {
-  const orderId = Number(apiBigIntToString(push.orderId));
+  // Keep the id as a string: Number() loses precision beyond MAX_SAFE_INTEGER,
+  // and bigint !== number comparisons would never match cached rows.
+  const orderId = apiBigIntToString(push.orderId);
 
   queryClient.setQueryData<OrdersListRsp>(spotOpenOrdersQueryKey, (prev) => {
     if (!prev) return prev;
-    const idx = prev.findIndex((row) => row.id === orderId);
+    const idx = prev.findIndex((row) => apiBigIntToString(row.id) === orderId);
     if (idx < 0) return prev;
 
     const order = prev[idx]!;
@@ -178,11 +189,11 @@ function applyFillPush(queryClient: QueryClient, push: SpotWsFillPush): void {
 }
 
 function applyCancelPush(queryClient: QueryClient, push: SpotWsCancelPush): void {
-  const orderId = Number(apiBigIntToString(push.orderId));
+  const orderId = apiBigIntToString(push.orderId);
 
   if (push.status === "Success") {
     queryClient.setQueryData<OrdersListRsp>(spotOpenOrdersQueryKey, (prev) =>
-      prev ? prev.filter((row) => row.id !== orderId) : prev
+      prev ? prev.filter((row) => apiBigIntToString(row.id) !== orderId) : prev
     );
     void queryClient.invalidateQueries({ queryKey: ["spot", "orders", "history"] });
     void queryClient.invalidateQueries({ queryKey: ["spot", "sequencer", "user-balances-pair"] });
@@ -192,7 +203,7 @@ function applyCancelPush(queryClient: QueryClient, push: SpotWsCancelPush): void
 
   queryClient.setQueryData<OrdersListRsp>(spotOpenOrdersQueryKey, (prev) => {
     if (!prev) return prev;
-    const idx = prev.findIndex((row) => row.id === orderId);
+    const idx = prev.findIndex((row) => apiBigIntToString(row.id) === orderId);
     if (idx < 0) return prev;
     const copy = prev.slice();
     const status =

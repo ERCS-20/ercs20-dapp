@@ -77,7 +77,8 @@ export type OrbixWsSubscribeArgs = {
 
 /** Spot `order` user push — mirrors open-order REST. */
 export type SpotWsOrderPush = {
-  id: number;
+  /** Order id — Java long; json-with-bigint may deliver it as bigint. */
+  id: ApiBigInt;
   pairId: number;
   pairCode: string;
   makerAmount: ApiBigInt;

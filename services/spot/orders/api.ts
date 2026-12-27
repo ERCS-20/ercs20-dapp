@@ -17,6 +17,8 @@ import type {
   OrdersListRsp,
   OrdersCancelHistoryListReq,
   OrdersCancelHistoryListRsp,
+  OrdersRefundListReq,
+  OrdersRefundListRsp,
   OrdersTradeHistoryOrderListReq,
   OrdersTradeHistoryListRsp,
   OrdersTradeHistoryPaginationReq,
@@ -144,6 +146,13 @@ export function listOrdersTradeHistoryByOrder(req: OrdersTradeHistoryOrderListRe
 /** POST /spot/orders/orders-cancel-history/list */
 export function listOrdersCancelHistory(req: OrdersCancelHistoryListReq) {
   return request.post<OrdersCancelHistoryListRsp>(SpotOrdersApi.ordersCancelHistoryList, {
+    orderId: apiBigIntToString(req.orderId),
+  });
+}
+
+/** POST /spot/orders/orders-refund-history/list */
+export function listOrdersRefundHistory(req: OrdersRefundListReq) {
+  return request.post<OrdersRefundListRsp>(SpotOrdersApi.ordersRefundHistoryList, {
     orderId: apiBigIntToString(req.orderId),
   });
 }

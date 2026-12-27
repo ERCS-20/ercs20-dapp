@@ -1,5 +1,5 @@
 import { formatOrderFee, formatOrderId, formatOrderQuantity } from "@/lib/market/open-orders-format";
-import type { OrdersCancelHistoryRsp } from "@/services/spot/orders/types";
+import type { OrdersCancelHistoryRsp, OrdersRefundRsp } from "@/services/spot/orders/types";
 
 export type CancelHistoryRow = {
   id: string;
@@ -35,5 +35,31 @@ export function cancelStatusLabel(status: string, t: (key: string) => string): s
   if (status === "Pending") return t("spot.cancelStatusPending");
   if (status === "Success") return t("spot.cancelStatusSuccess");
   if (status === "CancelFailed") return t("spot.cancelStatusFailed");
+  return status || "—";
+}
+
+export type RefundHistoryRow = {
+  orderId: string;
+  tokenAddress: string;
+  amount: number;
+  status: string;
+  /** Unix epoch milliseconds. */
+  createdAt: number;
+};
+
+export function ordersRefundRspToRow(row: OrdersRefundRsp): RefundHistoryRow {
+  return {
+    orderId: formatOrderId(row.orderId),
+    tokenAddress: row.tokenAddress,
+    amount: formatOrderFee(row.amount),
+    status: row.status,
+    createdAt: row.createdAt,
+  };
+}
+
+/** Mirrors `OrdersRefund.STATUS_PENDING` / `STATUS_SUCCESS`. */
+export function refundStatusLabel(status: string, t: (key: string) => string): string {
+  if (status === "Pending") return t("spot.refundStatusPending");
+  if (status === "Success") return t("spot.refundStatusSuccess");
   return status || "—";
 }

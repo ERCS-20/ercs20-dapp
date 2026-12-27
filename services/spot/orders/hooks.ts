@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import { useApiMutation, useApiQuery } from "@/lib/api/hooks";
 import { apiBigIntToString } from "@/lib/utils/coerce-bigint";
-import { addUserPair, applyWithdraw, cancelOrder, deleteUserPair, getOrderSalt, getPairByCode, listOrders, listOrdersCancelHistory, listOrdersTradeHistoryByOrder, listUserPairs, paginationOrdersHistory, paginationOrdersTradeHistory, placeOrder, reorderUserPairs } from "@/services/spot/orders/api";
+import { addUserPair, applyWithdraw, cancelOrder, deleteUserPair, getOrderSalt, getPairByCode, listOrders, listOrdersCancelHistory, listOrdersRefundHistory, listOrdersTradeHistoryByOrder, listUserPairs, paginationOrdersHistory, paginationOrdersTradeHistory, placeOrder, reorderUserPairs } from "@/services/spot/orders/api";
 import {
   getSpotPairsByCodes,
   peekSpotPairsByCodes,
@@ -18,6 +18,8 @@ import type {
   OrdersListRsp,
   OrdersCancelHistoryListReq,
   OrdersCancelHistoryListRsp,
+  OrdersRefundListReq,
+  OrdersRefundListRsp,
   OrdersTradeHistoryListRsp,
   OrdersTradeHistoryOrderListReq,
   OrdersTradeHistoryPaginationReq,
@@ -149,6 +151,22 @@ export function useOrdersCancelHistoryList(
   return useApiQuery<OrdersCancelHistoryListRsp>({
     queryKey: ["spot", "orders", "cancel-history", "list", orderId],
     queryFn: () => listOrdersCancelHistory({ orderId }),
+    enabled: enabled && Boolean(orderId),
+    notifyError,
+    staleTime: 30_000,
+  });
+}
+
+export function useOrdersRefundHistoryList(
+  req: OrdersRefundListReq,
+  options?: { enabled?: boolean; notifyError?: boolean }
+) {
+  const { enabled = true, notifyError = false } = options ?? {};
+  const orderId = apiBigIntToString(req.orderId);
+
+  return useApiQuery<OrdersRefundListRsp>({
+    queryKey: ["spot", "orders", "refund-history", "list", orderId],
+    queryFn: () => listOrdersRefundHistory({ orderId }),
     enabled: enabled && Boolean(orderId),
     notifyError,
     staleTime: 30_000,

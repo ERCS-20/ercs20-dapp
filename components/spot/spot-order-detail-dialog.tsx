@@ -26,6 +26,8 @@ import {
   cancelReasonLabel,
   cancelStatusLabel,
   ordersCancelHistoryRspToRow,
+  ordersRefundRspToRow,
+  refundStatusLabel,
 } from "@/lib/spot/order-detail-format";
 import { formatUtcDateTime } from "@/lib/utils/format/datetime";
 import { formatQuantity, formatQuoteAmount, formatSubscriptPrice } from "@/lib/utils/price";
@@ -33,6 +35,7 @@ import { cn } from "@/lib/utils";
 import { useI18n } from "@/providers/i18n-provider";
 import {
   useOrdersCancelHistoryList,
+  useOrdersRefundHistoryList,
   useOrdersTradeHistoryByOrder,
 } from "@/services/spot/orders/hooks";
 
@@ -41,7 +44,7 @@ export type OrderDetailTarget = {
   pairLabel: string;
 };
 
-type DetailTab = "fills" | "cancels";
+type DetailTab = "fills" | "cancels" | "refunds";
 
 export function SpotOrderDetailDialog({
   target,
@@ -100,6 +103,9 @@ export function SpotOrderDetailDialog({
               <TabsTrigger value="cancels" className="px-2 text-xs sm:text-sm">
                 {t("spot.tabCancelHistory")}
               </TabsTrigger>
+              <TabsTrigger value="refunds" className="px-2 text-xs sm:text-sm">
+                {t("spot.tabRefundHistory")}
+              </TabsTrigger>
             </TabsList>
 
             <TabsContent value="fills" className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -107,6 +113,9 @@ export function SpotOrderDetailDialog({
             </TabsContent>
             <TabsContent value="cancels" className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden">
               {tab === "cancels" && target ? <CancelsPane orderId={target.orderId} /> : null}
+            </TabsContent>
+            <TabsContent value="refunds" className="mt-0 flex min-h-0 flex-1 flex-col overflow-hidden">
+              {tab === "refunds" && target ? <RefundsPane orderId={target.orderId} /> : null}
             </TabsContent>
           </Tabs>
         </div>
@@ -271,6 +280,62 @@ function CancelsTable({
             </TableCell>
             <TableCell className="text-muted-foreground px-3 py-2.5 text-xs">
               {cancelStatusLabel(row.status, t)}
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}
+
+function RefundsPane({ orderId }: { orderId: string }) {
+  const { t } = useI18n();
+  const query = useOrdersRefundHistoryList({ orderId });
+  const rows = useMemo(
+    () => (query.data ?? []).map(ordersRefundRspToRow),
+    [query.data]
+  );
+
+  return (
+    <PanelShell fill={!query.isLoading && rows.length === 0}>
+      {query.isLoading ? (
+        <PanelSkeleton label={t("swap.loading")} />
+      ) : rows.length === 0 ? (
+        <PanelStatus message={t("spot.emptyRefundHistory")} />
+      ) : (
+        <RefundsTable rows={rows} />
+      )}
+    </PanelShell>
+  );
+}
+
+function RefundsTable({
+  rows,
+}: {
+  rows: ReturnType<typeof ordersRefundRspToRow>[];
+}) {
+  const { t } = useI18n();
+
+  return (
+    <Table>
+      <TableHeader className="sticky top-0 z-10">
+        <TableRow className="hover:bg-transparent">
+          <TextHead>{t("spot.time")}</TextHead>
+          <TextHead>{t("spot.refundAmount")}</TextHead>
+          <TextHead>{t("spot.status")}</TextHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {rows.map((row, i) => (
+          <TableRow key={`${row.orderId}-${row.createdAt}-${i}`}>
+            <TableCell className="text-muted-foreground px-3 py-2.5 text-sm tabular-nums">
+              {formatUtcDateTime(row.createdAt)}
+            </TableCell>
+            <TableCell className="px-3 py-2.5 tabular-nums">
+              {formatQuoteAmount(row.amount)}
+            </TableCell>
+            <TableCell className="text-muted-foreground px-3 py-2.5 text-xs">
+              {refundStatusLabel(row.status, t)}
             </TableCell>
           </TableRow>
         ))}
