@@ -189,7 +189,11 @@ export function usePlaceOrder() {
     // Form maps ErrorCode → i18n (e.g. INSUFFICIENT_BALANCE → 余额不足).
     notifyError: false,
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["spot", "orders", "open"] });
+      // Open orders are maintained in real time by the spot WS `order` push
+      // (attachSpotUserWsHandlers → applyOrderPush). Do NOT invalidate them here:
+      // the refetch can return a stale list (the just-placed order is not yet
+      // visible to the list query) and overwrite the WS-added order, making it
+      // flash and then disappear. Balances still need a refresh.
       void queryClient.invalidateQueries({ queryKey: ["spot", "sequencer", "user-balances-pair"] });
     },
   });
