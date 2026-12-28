@@ -24,14 +24,31 @@ export function matchedSideToLabel(side: number): "maker" | "taker" | null {
   return null;
 }
 
+/**
+ * Fill percent on the order's base quantity: filledBase / totalBase × 100,
+ * truncated to 2 decimals. Pass base-leg amounts — spot: {@link orderMatchedBaseAmount}
+ * and `quantity`; perps: `filledAmount` / `amount` (single base counter, no maker/taker legs).
+ */
 export function orderFillPercent(
-  filledMakerAmount: ApiBigInt,
-  makerAmount: ApiBigInt
+  filledBaseAmount: ApiBigInt,
+  totalBaseAmount: ApiBigInt
 ): number {
-  const filled = parseApiBigInt(filledMakerAmount) ?? BigInt(0);
-  const total = parseApiBigInt(makerAmount) ?? BigInt(0);
+  const filled = parseApiBigInt(filledBaseAmount) ?? BigInt(0);
+  const total = parseApiBigInt(totalBaseAmount) ?? BigInt(0);
   if (total <= BigInt(0)) return 0;
   return Number((filled * BigInt(10_000)) / total) / 100;
+}
+
+/**
+ * Matched base amount by side, mirroring backend `OrdersService.matchedBase`.
+ * BUY: matchedTakerAmount (taker = base); SELL: matchedMakerAmount (maker = base).
+ */
+export function orderMatchedBaseAmount(
+  side: number,
+  matchedMakerAmount: ApiBigInt,
+  matchedTakerAmount: ApiBigInt
+): ApiBigInt {
+  return side === ORDER_SIDE_BUY ? matchedTakerAmount : matchedMakerAmount;
 }
 
 export function formatOrderQuantity(raw: ApiBigInt): number {
@@ -48,8 +65,9 @@ export function orderFilledBaseQuantity(
   matchedMakerAmount: ApiBigInt,
   matchedTakerAmount: ApiBigInt
 ): number {
-  const raw = side === ORDER_SIDE_BUY ? matchedTakerAmount : matchedMakerAmount;
-  return formatOrderQuantity(raw);
+  return formatOrderQuantity(
+    orderMatchedBaseAmount(side, matchedMakerAmount, matchedTakerAmount)
+  );
 }
 
 export function formatOrderId(salt: ApiBigInt): string {
@@ -144,7 +162,13 @@ export function ordersRspToOpenOrderRow(order: OrdersRsp): OpenOrderRow {
     price,
     quantity,
     total: price * quantity,
-    fillPercent: orderFillPercent(order.matchedMakerAmount, order.makerAmount),
+    // Base-quantity fill: matched base / order base. The maker leg alone undercounts
+    // buys: trades settle at the resting order's price, so a buy taker's matched quote
+    // grows slower than its matched base (mirrors backend OrdersService.matchedBase).
+    fillPercent: orderFillPercent(
+      orderMatchedBaseAmount(order.side, order.matchedMakerAmount, order.matchedTakerAmount),
+      order.quantity
+    ),
     status: order.status,
     enginePriceDecimal: order.enginePriceDecimal,
   };
