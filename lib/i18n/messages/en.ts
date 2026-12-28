@@ -411,6 +411,8 @@ export const en = {
     orderFailed: "Order failed",
     placingOrder: "Placing order…",
     exchangeNotConfigured: "SpotExchange is not configured (NEXT_PUBLIC_SPOT_EXCHANGE_ADDRESS).",
+    orderFilled: "Order filled",
+    systemBusy: "System busy, please try again",
     orderCancelled: "Order cancelled",
     cancel: "Cancel",
     cancelFailed: "Cancel failed",

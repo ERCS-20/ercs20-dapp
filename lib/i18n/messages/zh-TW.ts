@@ -396,6 +396,8 @@ export const zhTW = {
     orderFailed: "下單失敗",
     placingOrder: "下單中…",
     exchangeNotConfigured: "未配置 SpotExchange（NEXT_PUBLIC_SPOT_EXCHANGE_ADDRESS）。",
+    orderFilled: "訂單已成交",
+    systemBusy: "系統繁忙，請稍後重試",
     orderCancelled: "已撤單",
     cancel: "撤銷",
     cancelFailed: "撤單失敗",

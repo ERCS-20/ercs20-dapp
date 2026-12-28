@@ -31,7 +31,7 @@ export type OrbixWsUserPushChannel =
   | "order"
   | "fill"
   | "cancel"
-  | "cmdError";
+  | "cmd";
 
 export type OrbixWsClientMessage = {
   op: "ping" | "subscribe" | "unsubscribe" | "auth" | "logout";
@@ -120,9 +120,16 @@ export type SpotWsCancelPush = {
   status: "Pending" | "CancelFailed" | "Success" | string;
 };
 
-/** Spot `cmdError` user push. */
-export type SpotWsCmdErrorPush = {
+/** Spot `cmd` user push — command failed before sequencer acceptance. */
+export type SpotWsCmdFailPush = {
+  status: "error";
   requestId: string;
+  msg: string;
+};
+
+/** Spot `cmd` user push — success notification (currently: order fully filled). */
+export type SpotWsCmdSuccessPush = {
+  status: "success";
   msg: string;
 };
 

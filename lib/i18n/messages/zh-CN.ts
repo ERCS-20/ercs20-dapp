@@ -396,6 +396,8 @@ export const zhCN = {
     orderFailed: "下单失败",
     placingOrder: "下单中…",
     exchangeNotConfigured: "未配置 SpotExchange（NEXT_PUBLIC_SPOT_EXCHANGE_ADDRESS）。",
+    orderFilled: "订单已成交",
+    systemBusy: "系统繁忙，请稍后重试",
     orderCancelled: "已撤单",
     cancel: "撤销",
     cancelFailed: "撤单失败",

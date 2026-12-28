@@ -12,7 +12,8 @@ import type {
 import { orbixWs } from "@/services/ws/client";
 import type {
   SpotWsCancelPush,
-  SpotWsCmdErrorPush,
+  SpotWsCmdFailPush,
+  SpotWsCmdSuccessPush,
   SpotWsFillPush,
   SpotWsOrderPush,
 } from "@/services/ws/types";
@@ -53,10 +54,20 @@ function isSpotCancelPush(data: unknown): data is SpotWsCancelPush {
   return row.orderId != null && typeof row.status === "string";
 }
 
-function isSpotCmdErrorPush(data: unknown): data is SpotWsCmdErrorPush {
+function isSpotCmdFailPush(data: unknown): data is SpotWsCmdFailPush {
   if (data == null || typeof data !== "object") return false;
   const row = data as Record<string, unknown>;
-  return typeof row.requestId === "string" && typeof row.msg === "string";
+  return (
+    row.status === "error" &&
+    typeof row.requestId === "string" &&
+    typeof row.msg === "string"
+  );
+}
+
+function isSpotCmdSuccessPush(data: unknown): data is SpotWsCmdSuccessPush {
+  if (data == null || typeof data !== "object") return false;
+  const row = data as Record<string, unknown>;
+  return row.status === "success" && typeof row.msg === "string";
 }
 
 function orderFromPush(push: SpotWsOrderPush): OrdersRsp {
@@ -217,18 +228,58 @@ function applyCancelPush(queryClient: QueryClient, push: SpotWsCancelPush): void
   });
 }
 
-function applyCmdError(queryClient: QueryClient, push: SpotWsCmdErrorPush): void {
-  toast.error(push.msg);
+/** Fixed backend `cmd` msg → i18n key. Unknown msgs show as-is. */
+const CMD_MSG_I18N: Record<string, string> = {
+  "place failed: busy": "spot.systemBusy",
+  "place failed: invalid owner": "spot.orderFailed",
+  "place failed: invalid salt": "spot.orderFailed",
+  "place failed: insufficient balance": "spot.insufficientBalance",
+  "cancel failed: busy": "spot.systemBusy",
+  "cancel failed: invalid owner": "spot.cancelFailed",
+  "cancel failed: invalid salt": "spot.cancelFailed",
+  "withdraw failed: busy": "spot.systemBusy",
+  "withdraw failed: invalid owner": "profile.withdrawFailed",
+  "withdraw failed: invalid salt": "profile.withdrawFailed",
+  "withdraw failed: insufficient balance": "profile.withdrawFailed",
+  "cmd failed: unknown command": "spot.orderFailed",
+  "order filled": "spot.orderFilled",
+};
+
+function cmdMsgText(msg: string, t: (path: string) => string): string {
+  const key = CMD_MSG_I18N[msg];
+  return key ? t(key) : msg;
+}
+
+function applyCmdFail(
+  queryClient: QueryClient,
+  push: SpotWsCmdFailPush,
+  t: (path: string) => string
+): void {
+  toast.error(cmdMsgText(push.msg, t));
   void queryClient.invalidateQueries({ queryKey: ["spot", "orders", "open"] });
   void queryClient.invalidateQueries({ queryKey: ["spot", "sequencer", "user-balances-pair"] });
   void queryClient.invalidateQueries({ queryKey: ["spot", "sequencer", "user-balance"] });
 }
 
+/** cmd success notice (currently only order filled): toast + refresh the open list (server archived the order). */
+function applyCmdSuccess(
+  queryClient: QueryClient,
+  push: SpotWsCmdSuccessPush,
+  t: (path: string) => string
+): void {
+  toast.success(cmdMsgText(push.msg, t));
+  void queryClient.invalidateQueries({ queryKey: ["spot", "orders", "open"] });
+}
+
 /**
  * Apply spot user-fanout pushes into React Query caches.
  * Requires an active `user`/`spot` pipe (see `useOrbixUserPipe("spot")`).
+ * `t` localizes the fixed backend `cmd` failure msgs.
  */
-export function attachSpotUserWsHandlers(queryClient: QueryClient): () => void {
+export function attachSpotUserWsHandlers(
+  queryClient: QueryClient,
+  t: (path: string) => string
+): () => void {
   const offUser = orbixWs.addUserHandler((msg) => {
     if (msg.module !== "spot") return;
 
@@ -247,9 +298,14 @@ export function attachSpotUserWsHandlers(queryClient: QueryClient): () => void {
       applyCancelPush(queryClient, msg.data);
       return;
     }
-    if (msg.channel === "cmdError") {
-      if (!isSpotCmdErrorPush(msg.data)) return;
-      applyCmdError(queryClient, msg.data);
+    if (msg.channel === "cmd") {
+      if (isSpotCmdFailPush(msg.data)) {
+        applyCmdFail(queryClient, msg.data, t);
+        return;
+      }
+      if (isSpotCmdSuccessPush(msg.data)) {
+        applyCmdSuccess(queryClient, msg.data, t);
+      }
     }
   });
 

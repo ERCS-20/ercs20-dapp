@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { useAuth } from "@/providers/auth-provider";
+import { useI18n } from "@/providers/i18n-provider";
 import { attachSpotUserWsHandlers } from "@/services/spot/orders/user-ws";
 import { orbixWs } from "@/services/ws/client";
 
@@ -15,6 +16,7 @@ import { orbixWs } from "@/services/ws/client";
 export function OrbixWsSync() {
   const { session, authReady } = useAuth();
   const queryClient = useQueryClient();
+  const { t } = useI18n();
 
   useEffect(() => {
     if (!authReady) return;
@@ -23,8 +25,8 @@ export function OrbixWsSync() {
 
   useEffect(() => {
     if (!authReady || !session?.jwtToken || !orbixWs.isConfigured()) return;
-    return attachSpotUserWsHandlers(queryClient);
-  }, [authReady, session?.jwtToken, queryClient]);
+    return attachSpotUserWsHandlers(queryClient, t);
+  }, [authReady, session?.jwtToken, queryClient, t]);
 
   return null;
 }
