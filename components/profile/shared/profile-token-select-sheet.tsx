@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { isNativeUsdcDepositAddress } from "@/lib/contracts/global-spot-vault";
 import { buildErcs20SearchCondition } from "@/lib/profile/ercs20-search-condition";
 import { getProfileTokenQuickPicks } from "@/lib/profile/quick-pick-tokens";
 import { getTokenIconSrc } from "@/lib/tokens/icon-path";
@@ -36,6 +37,8 @@ type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSelect: (token: Ercs20Rsp) => void;
+  /** When true, pagination only returns tokens listed on spot. */
+  spotListed?: boolean;
 };
 
 function TokenRowIcon({ symbol }: { symbol: string }) {
@@ -66,7 +69,12 @@ function QuickPickIcon({ symbol }: { symbol: string }) {
   );
 }
 
-export function ProfileTokenSelectSheet({ open, onOpenChange, onSelect }: Props) {
+export function ProfileTokenSelectSheet({
+  open,
+  onOpenChange,
+  onSelect,
+  spotListed,
+}: Props) {
   const { t } = useI18n();
   const [query, setQuery] = useState("");
   const [debounced, setDebounced] = useState("");
@@ -87,9 +95,12 @@ export function ProfileTokenSelectSheet({ open, onOpenChange, onSelect }: Props)
     () => ({
       currentPage: 1,
       pageSize: 20,
-      condition: buildErcs20SearchCondition(debounced),
+      condition: buildErcs20SearchCondition(
+        debounced,
+        spotListed != null ? { spotListed } : undefined
+      ),
     }),
-    [debounced]
+    [debounced, spotListed]
   );
 
   const { data, isLoading } = useErcs20Pagination(paginationReq, {
@@ -97,9 +108,17 @@ export function ProfileTokenSelectSheet({ open, onOpenChange, onSelect }: Props)
     notifyError: true,
   });
 
-  const tokens = data?.pageItems ?? [];
+  const tokens = useMemo(() => data?.pageItems ?? [], [data?.pageItems]);
 
-  const quickPicks = useMemo(() => getProfileTokenQuickPicks(tokens), [tokens]);
+  const quickPicks = useMemo(() => {
+    const picks = getProfileTokenQuickPicks(tokens);
+    if (spotListed !== true) return picks;
+    return picks.filter(
+      (row) =>
+        isNativeUsdcDepositAddress(row.contract) ||
+        tokens.some((token) => token.contract.toLowerCase() === row.contract.toLowerCase())
+    );
+  }, [spotListed, tokens]);
 
   const pick = (row: Ercs20Rsp) => {
     onSelect(row);

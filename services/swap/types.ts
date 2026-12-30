@@ -5,6 +5,8 @@ import type { ApiBigInt } from "@/lib/utils/coerce-bigint";
 export type Ercs20Req = {
   contractAddress?: string;
   symbol?: string;
+  /** true: only tokens listed on spot; false: only unlisted; omit: no filter. */
+  spotListed?: boolean;
 };
 
 /** Mirrors `exchange.orbix.swap.orders.api.dto.Ercs20Rsp`. BigInteger → string/bigint via json-with-bigint. */

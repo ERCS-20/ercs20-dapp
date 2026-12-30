@@ -1,10 +1,22 @@
 import type { Ercs20Req } from "@/services/swap/types";
 
-export function buildErcs20SearchCondition(query: string): Ercs20Req | undefined {
+export function buildErcs20SearchCondition(
+  query: string,
+  extra?: Pick<Ercs20Req, "spotListed">
+): Ercs20Req | undefined {
   const q = query.trim();
-  if (!q) return undefined;
-  if (/^0x[a-fA-F0-9]{40}$/.test(q)) {
-    return { contractAddress: q };
+  const condition: Ercs20Req = {};
+  if (q) {
+    if (/^0x[a-fA-F0-9]{40}$/.test(q)) {
+      condition.contractAddress = q;
+    } else {
+      condition.symbol = q;
+    }
   }
-  return { symbol: q };
+  if (extra?.spotListed != null) {
+    condition.spotListed = extra.spotListed;
+  }
+  return condition.contractAddress || condition.symbol || condition.spotListed != null
+    ? condition
+    : undefined;
 }

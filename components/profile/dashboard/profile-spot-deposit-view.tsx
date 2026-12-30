@@ -36,6 +36,7 @@ import {
   isNativeUsdcDepositAddress,
   readVaultErc20Allowance,
 } from "@/lib/contracts/global-spot-vault";
+import { createNativeUsdcToken } from "@/lib/profile/native-usdc-token";
 import { resolveInitialProfileToken } from "@/lib/profile/resolve-initial-token";
 import { getTokenIconSrc } from "@/lib/tokens/icon-path";
 import { formatBalance, formatGroupedDecimal } from "@/lib/utils/format/balance";
@@ -91,7 +92,11 @@ export function ProfileSpotDepositView() {
   const wrongNetwork =
     targetChainId != null && chainId != null && chainId !== targetChainId;
 
-  const { data: tokenPage } = useErcs20Pagination({ currentPage: 1, pageSize: 20 });
+  const { data: tokenPage } = useErcs20Pagination({
+    currentPage: 1,
+    pageSize: 20,
+    condition: { spotListed: true },
+  });
   const [amount, setAmount] = useState("");
   const [sizePct, setSizePct] = useState(0);
   const [selectedToken, setSelectedToken] = useState<Ercs20Rsp | null>(null);
@@ -103,12 +108,21 @@ export function ProfileSpotDepositView() {
 
   useEffect(() => {
     if (selectedToken) return;
-    const initial = resolveInitialProfileToken(
-      tokenPage?.pageItems ?? [],
-      searchParams.get("token")
-    );
+    const listed = tokenPage?.pageItems ?? [];
+    const resolved = resolveInitialProfileToken(listed, searchParams.get("token"));
+    let initial = resolved;
+    if (
+      resolved &&
+      !isNativeUsdcDepositAddress(resolved.contract) &&
+      !listed.some((row) => row.contract.toLowerCase() === resolved.contract.toLowerCase())
+    ) {
+      initial = listed[0];
+    }
+    if (!initial && tokenPage) {
+      initial = listed[0] ?? createNativeUsdcToken();
+    }
     if (initial) setSelectedToken(initial);
-  }, [tokenPage?.pageItems, searchParams, selectedToken]);
+  }, [tokenPage, searchParams, selectedToken]);
 
   const token = selectedToken?.contract as `0x${string}` | undefined;
   const isNative =
@@ -399,6 +413,7 @@ export function ProfileSpotDepositView() {
         open={tokenSheetOpen}
         onOpenChange={setTokenSheetOpen}
         onSelect={selectToken}
+        spotListed
       />
 
       <ProfileDepositApproveDialog

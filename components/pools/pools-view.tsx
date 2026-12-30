@@ -225,7 +225,7 @@ export function PoolsView() {
             </p>
           ) : (
             <>
-              <div className="mx-auto grid w-full max-w-6xl justify-center gap-6 [grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),28rem))]">
+              <div className="grid w-full justify-center gap-6 [grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),28rem))]">
                 {pools.map((pool) => (
                   <PoolCard key={pool.id} pool={pool} />
                 ))}
