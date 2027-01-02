@@ -1,13 +1,13 @@
 import type { PaginationCondition, PaginationRepertory } from "@/lib/api/pagination";
 import type { ApiBigInt } from "@/lib/utils/coerce-bigint";
 
-/** Mirrors `exchange.orbix.perps.accounts.dto.UserBalancesReq`. */
-export type PerpsUserBalancesReq = {
+/** Mirrors `exchange.orbix.perps.accounts.dto.AccountsReq`. */
+export type PerpsAccountsReq = {
   tokenAddress: string;
 };
 
-/** Mirrors `exchange.orbix.perps.accounts.dto.UserBalancesRsp`. */
-export type PerpsUserBalancesRsp = {
+/** Mirrors `exchange.orbix.perps.accounts.dto.AccountsRsp`. */
+export type PerpsAccountsRsp = {
   id: number;
   userId: number;
   tokenAddress: string;

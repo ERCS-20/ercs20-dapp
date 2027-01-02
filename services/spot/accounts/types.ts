@@ -1,20 +1,20 @@
 import type { PaginationCondition, PaginationRepertory } from "@/lib/api/pagination";
 import type { ApiBigInt } from "@/lib/utils/coerce-bigint";
 
-/** Mirrors `exchange.orbix.spot.users.dto.UserBalancesReq`. */
-export type UserBalancesReq = {
+/** Mirrors `exchange.orbix.spot.users.dto.AccountsReq`. */
+export type AccountsReq = {
   tokenAddress: string;
 };
 
-/** Mirrors `exchange.orbix.spot.users.dto.UserBalancesRsp`. BigInteger → string in JSON. */
-export type UserBalancesRsp = {
+/** Mirrors `exchange.orbix.spot.users.dto.AccountsRsp`. BigInteger → string in JSON. */
+export type AccountsRsp = {
   id: number;
   userId: number;
   tokenAddress: string;
   symbol: string;
   availableBalance: ApiBigInt;
   frozenBalance: ApiBigInt;
-  userBalancesHash: number;
+  accountsHash: number;
   version: number;
   status: string;
   /** Unix epoch milliseconds */

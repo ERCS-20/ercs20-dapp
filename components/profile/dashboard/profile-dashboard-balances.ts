@@ -4,9 +4,9 @@ import { getWusdcAddress } from "@/lib/config/wusdc";
 import { parseApiBigInt, type ApiBigInt } from "@/lib/utils/coerce-bigint";
 import { formatBalance } from "@/lib/utils/format/balance";
 import type { MarketPairRsp } from "@/services/spot/market/types";
-import type { PerpsUserBalancesRsp } from "@/services/perps/accounts/types";
+import type { PerpsAccountsRsp } from "@/services/perps/accounts/types";
 import type { SpotPairCodeCache } from "@/services/spot/orders/pairs-by-codes";
-import type { UserBalancesRsp } from "@/services/spot/accounts/types";
+import type { AccountsRsp } from "@/services/spot/accounts/types";
 
 export type DashboardAccountBalance = {
   symbol: string;
@@ -17,7 +17,7 @@ export type DashboardAccountBalance = {
 
 const QUOTE_SYMBOL = publicEnv.spotDefaultQuoteTokenSymbol.trim().toUpperCase() || "USDC";
 
-function isSpotQuoteRow(row: Pick<UserBalancesRsp, "symbol" | "tokenAddress">): boolean {
+function isSpotQuoteRow(row: Pick<AccountsRsp, "symbol" | "tokenAddress">): boolean {
   const symbol = row.symbol.trim().toUpperCase();
   if (symbol === "USDC" || symbol === "WUSDC") return true;
   const wusdc = getWusdcAddress();
@@ -40,7 +40,7 @@ function sumAvailableFrozen(
 }
 
 function toDashboardBalance(
-  row: Pick<UserBalancesRsp, "symbol" | "availableBalance" | "frozenBalance"> | undefined,
+  row: Pick<AccountsRsp, "symbol" | "availableBalance" | "frozenBalance"> | undefined,
   fallbackSymbol = QUOTE_SYMBOL
 ): DashboardAccountBalance {
   const symbol = row?.symbol.trim() || fallbackSymbol;
@@ -53,7 +53,7 @@ function toDashboardBalance(
 }
 
 function balanceBaseUnits(
-  row: Pick<UserBalancesRsp, "availableBalance" | "frozenBalance">,
+  row: Pick<AccountsRsp, "availableBalance" | "frozenBalance">,
   field: "availableBalance" | "frozenBalance"
 ): bigint {
   return parseApiBigInt(row[field]) ?? BigInt(0);
@@ -68,7 +68,7 @@ function quoteValue(baseUnits: bigint, enginePrice: bigint, enginePriceDecimal: 
 }
 
 /** Non-quote symbols that need a `{symbol}/USDC` pair price. */
-export function spotBaseSymbols(rows: UserBalancesRsp[]): string[] {
+export function spotBaseSymbols(rows: AccountsRsp[]): string[] {
   const symbols = new Set<string>();
   for (const row of rows) {
     if (isSpotQuoteRow(row)) continue;
@@ -83,7 +83,7 @@ export function spotBaseSymbols(rows: UserBalancesRsp[]): string[] {
  * `balance × close ÷ 10^enginePriceDecimal`.
  */
 export function valueSpotBalances(
-  rows: UserBalancesRsp[],
+  rows: AccountsRsp[],
   pairs: SpotPairCodeCache[],
   quotes: MarketPairRsp[]
 ): DashboardAccountBalance {
@@ -120,7 +120,7 @@ export function valueSpotBalances(
   };
 }
 
-export function pickPerpsMarginBalance(rows: PerpsUserBalancesRsp[]): DashboardAccountBalance {
+export function pickPerpsMarginBalance(rows: PerpsAccountsRsp[]): DashboardAccountBalance {
   const native = getPerpsNativeTokenAddress();
   const row =
     rows.find((item) => item.tokenAddress.toLowerCase() === native) ?? rows[0];

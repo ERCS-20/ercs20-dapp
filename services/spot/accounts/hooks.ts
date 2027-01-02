@@ -2,9 +2,9 @@
 
 import { useApiQuery } from "@/lib/api/hooks";
 import {
-  getUserBalance,
+  getAccount,
   getWithdrawalDetail,
-  listUserBalances,
+  listAccounts,
   paginationAccountLedger,
   paginationDeposits,
   paginationWithdrawals,
@@ -14,22 +14,22 @@ import type {
   AccountLedgerPaginationRsp,
   DepositsPaginationReq,
   DepositsPaginationRsp,
-  UserBalancesRsp,
+  AccountsRsp,
   WithdrawalsPaginationReq,
   WithdrawalsPaginationRsp,
   WithdrawalsRsp,
 } from "@/services/spot/accounts/types";
 
-export function useUserBalance(
+export function useAccount(
   tokenAddress: string | undefined,
   options?: { enabled?: boolean }
 ) {
   const { enabled = true } = options ?? {};
 
-  return useApiQuery<UserBalancesRsp>({
+  return useApiQuery<AccountsRsp>({
     queryKey: ["spot", "accounts", "balance", tokenAddress?.toLowerCase()],
     queryFn: () =>
-      getUserBalance({
+      getAccount({
         tokenAddress: tokenAddress!,
       }),
     enabled: enabled && Boolean(tokenAddress),
@@ -39,15 +39,15 @@ export function useUserBalance(
   });
 }
 
-export function useUserBalancesList(options?: {
+export function useAccountsList(options?: {
   enabled?: boolean;
   notifyError?: boolean;
 }) {
   const { enabled = true, notifyError = false } = options ?? {};
 
-  return useApiQuery<UserBalancesRsp[]>({
+  return useApiQuery<AccountsRsp[]>({
     queryKey: ["spot", "accounts", "balances", "list"],
-    queryFn: () => listUserBalances(),
+    queryFn: () => listAccounts(),
     enabled,
     notifyError,
     staleTime: 30_000,

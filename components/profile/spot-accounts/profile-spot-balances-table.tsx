@@ -19,8 +19,8 @@ import { shortTokenAddress } from "@/lib/utils/format/address";
 import { profileTableClass, profileTableSectionClass, profileTableWrapClass } from "@/lib/profile/table-filters";
 import { ProfileRoutes } from "@/lib/profile/routes";
 import { getTokenIconSrc } from "@/lib/tokens/icon-path";
-import { useUserBalancesList } from "@/services/spot/accounts/hooks";
-import type { UserBalancesRsp } from "@/services/spot/accounts/types";
+import { useAccountsList } from "@/services/spot/accounts/hooks";
+import type { AccountsRsp } from "@/services/spot/accounts/types";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
 import { useI18n } from "@/providers/i18n-provider";
@@ -105,7 +105,7 @@ function BalancesTableHeader() {
   );
 }
 
-function BalanceRow({ row }: { row: UserBalancesRsp }) {
+function BalanceRow({ row }: { row: AccountsRsp }) {
   const { t } = useI18n();
 
   return (
@@ -170,7 +170,7 @@ export function ProfileSpotBalancesTable({
 }) {
   const { t } = useI18n();
   const { isAuthenticated } = useAuth();
-  const { data, isLoading } = useUserBalancesList({ enabled: isAuthenticated });
+  const { data, isLoading } = useAccountsList({ enabled: isAuthenticated });
 
   const balances = data ?? [];
   const showRows = isAuthenticated && !isLoading && balances.length > 0;

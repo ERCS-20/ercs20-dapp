@@ -1,14 +1,14 @@
 "use client";
 
 import { useApiQuery } from "@/lib/api/hooks";
-import { getSequencerPairBalances, getSequencerUserBalance } from "@/services/spot/sequencer/api";
+import { getSequencerPairBalances, getSequencerAccount } from "@/services/spot/sequencer/api";
 import type {
-  SequencerUserBalanceRsp,
-  SequencerUserBalancesPairRsp,
+  SequencerAccountRsp,
+  SequencerAccountsPairRsp,
 } from "@/services/spot/sequencer/types";
 
-export function sequencerUserBalanceQueryKey(tokenAddress: string) {
-  return ["spot", "sequencer", "user-balance", tokenAddress.toLowerCase()] as const;
+export function sequencerAccountQueryKey(tokenAddress: string) {
+  return ["spot", "sequencer", "account", tokenAddress.toLowerCase()] as const;
 }
 
 export function sequencerPairBalancesQueryKey(
@@ -18,23 +18,23 @@ export function sequencerPairBalancesQueryKey(
   return [
     "spot",
     "sequencer",
-    "user-balances-pair",
+    "accounts-pair",
     baseTokenAddress.toLowerCase(),
     quoteTokenAddress.toLowerCase(),
   ] as const;
 }
 
 /** Single-token spot balance from the sequencer. */
-export function useSequencerUserBalance(
+export function useSequencerAccount(
   tokenAddress: string | undefined,
   options?: { enabled?: boolean; notifyError?: boolean }
 ) {
   const { enabled = true, notifyError = false } = options ?? {};
 
-  return useApiQuery<SequencerUserBalanceRsp>({
-    queryKey: sequencerUserBalanceQueryKey(tokenAddress ?? ""),
+  return useApiQuery<SequencerAccountRsp>({
+    queryKey: sequencerAccountQueryKey(tokenAddress ?? ""),
     queryFn: () =>
-      getSequencerUserBalance({
+      getSequencerAccount({
         tokenAddress: tokenAddress!,
       }),
     enabled: enabled && Boolean(tokenAddress),
@@ -51,7 +51,7 @@ export function useSequencerPairBalances(
 ) {
   const { enabled = true, notifyError = false } = options ?? {};
 
-  return useApiQuery<SequencerUserBalancesPairRsp>({
+  return useApiQuery<SequencerAccountsPairRsp>({
     queryKey: sequencerPairBalancesQueryKey(baseTokenAddress ?? "", quoteTokenAddress ?? ""),
     queryFn: () =>
       getSequencerPairBalances({

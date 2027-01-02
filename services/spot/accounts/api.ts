@@ -1,8 +1,8 @@
 import { getAuthSession } from "@/lib/auth/session";
 import { request } from "@/lib/api/request";
 import {
-  loadSpotUserBalancesIdStorage,
-  saveSpotUserBalancesIdStorage,
+  loadSpotAccountIdStorage,
+  saveSpotAccountIdStorage,
 } from "@/lib/storage/local-storage";
 import { resolveSpotBalanceTokenAddress } from "@/lib/tokens/spot-balance-token";
 import { SpotAccountsApi } from "@/services/spot/accounts/paths";
@@ -11,28 +11,28 @@ import type {
   AccountLedgerPaginationRsp,
   DepositsPaginationReq,
   DepositsPaginationRsp,
-  UserBalancesReq,
-  UserBalancesRsp,
+  AccountsReq,
+  AccountsRsp,
   WithdrawalsDetailReq,
   WithdrawalsPaginationReq,
   WithdrawalsPaginationRsp,
   WithdrawalsRsp,
 } from "@/services/spot/accounts/types";
 
-/** POST /users/user-balances/balance — `userId` from gateway JWT headers. */
-export function getUserBalance(req: UserBalancesReq) {
+/** POST /users/accounts/balance — `userId` from gateway JWT headers. */
+export function getAccount(req: AccountsReq) {
   const tokenAddress = resolveSpotBalanceTokenAddress(req.tokenAddress);
   if (!tokenAddress) {
     return Promise.reject(new Error("Missing token address for balance query"));
   }
-  return request.post<UserBalancesRsp>(SpotAccountsApi.userBalance, {
+  return request.post<AccountsRsp>(SpotAccountsApi.account, {
     tokenAddress: tokenAddress.toLowerCase(),
   });
 }
 
-/** POST /users/user-balances/list — `userId` from gateway JWT headers. */
-export function listUserBalances() {
-  return request.post<UserBalancesRsp[]>(SpotAccountsApi.userBalancesList);
+/** POST /users/accounts/list — `userId` from gateway JWT headers. */
+export function listAccounts() {
+  return request.post<AccountsRsp[]>(SpotAccountsApi.accountsList);
 }
 
 const UNLOADED = Symbol("unloaded");
@@ -40,12 +40,12 @@ const idByToken = new Map<string, number>();
 let loadedUserId: string | null | typeof UNLOADED = UNLOADED;
 let listInflight: Promise<void> | null = null;
 
-function seedUserBalancesIds(rows: UserBalancesRsp[]): void {
+function seedAccountIds(rows: AccountsRsp[]): void {
   const userId = getAuthSession()?.userId ?? null;
   if (loadedUserId !== userId) {
     idByToken.clear();
     loadedUserId = userId;
-    for (const [token, id] of Object.entries(loadSpotUserBalancesIdStorage(userId))) {
+    for (const [token, id] of Object.entries(loadSpotAccountIdStorage(userId))) {
       idByToken.set(token, id);
     }
   }
@@ -63,38 +63,38 @@ function seedUserBalancesIds(rows: UserBalancesRsp[]): void {
     for (const [token, id] of idByToken) {
       payload[token] = id;
     }
-    saveSpotUserBalancesIdStorage(userId, payload);
+    saveSpotAccountIdStorage(userId, payload);
   }
 }
 
-function ensureUserBalancesIdsLoaded(): void {
+function ensureAccountIdsLoaded(): void {
   const userId = getAuthSession()?.userId ?? null;
   if (loadedUserId === userId) return;
   idByToken.clear();
   loadedUserId = userId;
-  for (const [token, id] of Object.entries(loadSpotUserBalancesIdStorage(userId))) {
+  for (const [token, id] of Object.entries(loadSpotAccountIdStorage(userId))) {
     idByToken.set(token, id);
   }
 }
 
 /**
- * Ledger `userBalancesId` for a token, or null when the user has no balance row yet.
- * Uses localStorage + in-memory map; calls {@link listUserBalances} only on miss.
+ * Ledger `accountId` for a token, or null when the user has no balance row yet.
+ * Uses localStorage + in-memory map; calls {@link listAccounts} only on miss.
  */
-export async function findSpotUserBalancesId(tokenAddress: string): Promise<number | null> {
+export async function findSpotAccountId(tokenAddress: string): Promise<number | null> {
   const token = tokenAddress.trim().toLowerCase();
   if (!token) {
-    throw new Error("Missing token address for user balances id lookup");
+    throw new Error("Missing token address for accountId lookup");
   }
 
-  ensureUserBalancesIdsLoaded();
+  ensureAccountIdsLoaded();
   const cached = idByToken.get(token);
   if (cached != null) return cached;
 
   if (!listInflight) {
-    listInflight = listUserBalances()
+    listInflight = listAccounts()
       .then((rows) => {
-        seedUserBalancesIds(rows);
+        seedAccountIds(rows);
       })
       .finally(() => {
         listInflight = null;
@@ -105,11 +105,11 @@ export async function findSpotUserBalancesId(tokenAddress: string): Promise<numb
   return idByToken.get(token) ?? null;
 }
 
-/** Same as {@link findSpotUserBalancesId}, but throws when the token has no ledger row. */
-export async function resolveSpotUserBalancesId(tokenAddress: string): Promise<number> {
-  const id = await findSpotUserBalancesId(tokenAddress);
+/** Same as {@link findSpotAccountId}, but throws when the token has no ledger row. */
+export async function resolveSpotAccountId(tokenAddress: string): Promise<number> {
+  const id = await findSpotAccountId(tokenAddress);
   if (id == null) {
-    throw new Error(`User balance not found for token ${tokenAddress.trim().toLowerCase()}`);
+    throw new Error(`Account not found for token ${tokenAddress.trim().toLowerCase()}`);
   }
   return id;
 }

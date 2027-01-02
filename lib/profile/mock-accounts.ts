@@ -1,8 +1,8 @@
-import type { UserBalanceRsp } from "@/services/asset/types";
+import type { AccountRsp } from "@/services/asset/types";
 import { getDefaultErcs20TokenAddress } from "@/lib/config/swap-target";
 
 /** Phase 2 mock — replace with `services/asset` API when wired. */
-export function getMockUserBalances(): UserBalanceRsp[] {
+export function getMockAccounts(): AccountRsp[] {
   const now = 1783161000000; // 2026-07-04T10:30:00.000Z
   const obxAddress =
     getDefaultErcs20TokenAddress() ?? "0xa16E02E87b7454126E5E10d957A927A7F5B5d2be";
@@ -40,9 +40,9 @@ export function getMockUserBalances(): UserBalanceRsp[] {
   ];
 }
 
-export function getMockUserBalanceByTokenAddress(
+export function getMockAccountByTokenAddress(
   tokenAddress: string
-): UserBalanceRsp | undefined {
+): AccountRsp | undefined {
   const key = tokenAddress.toLowerCase();
-  return getMockUserBalances().find((b) => b.tokenAddress.toLowerCase() === key);
+  return getMockAccounts().find((b) => b.tokenAddress.toLowerCase() === key);
 }

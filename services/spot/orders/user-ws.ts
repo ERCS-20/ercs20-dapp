@@ -195,8 +195,8 @@ function applyFillPush(queryClient: QueryClient, push: SpotWsFillPush): void {
     }
   );
 
-  void queryClient.invalidateQueries({ queryKey: ["spot", "sequencer", "user-balances-pair"] });
-  void queryClient.invalidateQueries({ queryKey: ["spot", "sequencer", "user-balance"] });
+  void queryClient.invalidateQueries({ queryKey: ["spot", "sequencer", "accounts-pair"] });
+  void queryClient.invalidateQueries({ queryKey: ["spot", "sequencer", "account"] });
 }
 
 function applyCancelPush(queryClient: QueryClient, push: SpotWsCancelPush): void {
@@ -207,8 +207,8 @@ function applyCancelPush(queryClient: QueryClient, push: SpotWsCancelPush): void
       prev ? prev.filter((row) => apiBigIntToString(row.id) !== orderId) : prev
     );
     void queryClient.invalidateQueries({ queryKey: ["spot", "orders", "history"] });
-    void queryClient.invalidateQueries({ queryKey: ["spot", "sequencer", "user-balances-pair"] });
-    void queryClient.invalidateQueries({ queryKey: ["spot", "sequencer", "user-balance"] });
+    void queryClient.invalidateQueries({ queryKey: ["spot", "sequencer", "accounts-pair"] });
+    void queryClient.invalidateQueries({ queryKey: ["spot", "sequencer", "account"] });
     return;
   }
 
@@ -257,8 +257,8 @@ function applyCmdFail(
 ): void {
   toast.error(cmdMsgText(push.msg, t));
   void queryClient.invalidateQueries({ queryKey: ["spot", "orders", "open"] });
-  void queryClient.invalidateQueries({ queryKey: ["spot", "sequencer", "user-balances-pair"] });
-  void queryClient.invalidateQueries({ queryKey: ["spot", "sequencer", "user-balance"] });
+  void queryClient.invalidateQueries({ queryKey: ["spot", "sequencer", "accounts-pair"] });
+  void queryClient.invalidateQueries({ queryKey: ["spot", "sequencer", "account"] });
 }
 
 /** cmd success notice (currently only order filled): toast + refresh the open list (server archived the order). */

@@ -15,7 +15,7 @@ import {
   getOrderSalt,
   getPairByCode,
   getPerpsOrderSalt,
-  getPerpsOrdersUserBalance,
+  getPerpsOrdersAccount,
   listConditionalOrders,
   paginationConditionalOrdersHistory,
   listOrders,
@@ -59,7 +59,7 @@ import type {
   PairRsp,
   PerpsPositionEventsListReq,
   PerpsOrderSaltRsp,
-  PerpsOrdersUserBalanceRsp,
+  PerpsOrdersAccountRsp,
   PerpsWithdrawApplyReq,
   PlaceConditionalOrderReq,
   PlaceOrderReq,
@@ -78,13 +78,13 @@ import type {
   UserPairsRsp,
 } from "@/services/perps/orders/types";
 
-export function perpsOrdersUserBalanceQueryKey(tokenAddress?: string) {
+export function perpsOrdersAccountQueryKey(tokenAddress?: string) {
   const token = (tokenAddress ?? getPerpsNativeTokenAddress()).toLowerCase();
-  return ["perps", "orders", "user-balance", token] as const;
+  return ["perps", "orders", "account", token] as const;
 }
 
 /** In-memory available balance for perps withdraw apply. */
-export function usePerpsOrdersUserBalance(options?: {
+export function usePerpsOrdersAccount(options?: {
   tokenAddress?: string;
   enabled?: boolean;
   notifyError?: boolean;
@@ -92,9 +92,9 @@ export function usePerpsOrdersUserBalance(options?: {
   const { tokenAddress, enabled = true, notifyError = false } = options ?? {};
   const token = (tokenAddress ?? getPerpsNativeTokenAddress()).toLowerCase();
 
-  return useApiQuery<PerpsOrdersUserBalanceRsp>({
-    queryKey: perpsOrdersUserBalanceQueryKey(token),
-    queryFn: () => getPerpsOrdersUserBalance({ tokenAddress: token }),
+  return useApiQuery<PerpsOrdersAccountRsp>({
+    queryKey: perpsOrdersAccountQueryKey(token),
+    queryFn: () => getPerpsOrdersAccount({ tokenAddress: token }),
     enabled: enabled && Boolean(token),
     notifyError,
     staleTime: 30_000,
@@ -113,7 +113,7 @@ export function useApplyPerpsWithdraw() {
   return useApiMutation<void, Error, PerpsWithdrawApplyReq>({
     mutationFn: (req) => applyPerpsWithdraw(req),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ["perps", "orders", "user-balance"] });
+      void queryClient.invalidateQueries({ queryKey: ["perps", "orders", "account"] });
       void queryClient.invalidateQueries({ queryKey: ["perps", "accounts"] });
     },
   });
@@ -410,7 +410,7 @@ export function usePlaceConditionalOrder() {
     notifyError: false,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: conditionalOrdersQueryKey() });
-      void queryClient.invalidateQueries({ queryKey: ["perps", "orders", "user-balance"] });
+      void queryClient.invalidateQueries({ queryKey: ["perps", "orders", "account"] });
     },
   });
 }
@@ -438,7 +438,7 @@ export function usePlaceOrder() {
       void queryClient.invalidateQueries({ queryKey: ["perps", "orders", "open"] });
       void queryClient.invalidateQueries({ queryKey: ["perps", "orders", "positions"] });
       void queryClient.invalidateQueries({ queryKey: ["perps", "orders", "position-history"] });
-      void queryClient.invalidateQueries({ queryKey: ["perps", "orders", "user-balance"] });
+      void queryClient.invalidateQueries({ queryKey: ["perps", "orders", "account"] });
     },
   });
 }
@@ -517,7 +517,7 @@ export function useCancelOrder() {
       void queryClient.invalidateQueries({ queryKey: ["perps", "orders", "history"] });
       void queryClient.invalidateQueries({ queryKey: ["perps", "orders", "trade-history"] });
       void queryClient.invalidateQueries({ queryKey: ["perps", "orders", "cancel-history"] });
-      void queryClient.invalidateQueries({ queryKey: ["perps", "orders", "user-balance"] });
+      void queryClient.invalidateQueries({ queryKey: ["perps", "orders", "account"] });
     },
   });
 }

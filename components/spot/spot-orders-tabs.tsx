@@ -29,7 +29,7 @@ import { useWallet } from "@/hooks/use-wallet";
 import { useAuth } from "@/providers/auth-provider";
 import { useI18n } from "@/providers/i18n-provider";
 import { getOrderSalt, getPairByCode } from "@/services/spot/orders/api";
-import { getSequencerUserBalance } from "@/services/spot/sequencer/api";
+import { getSequencerAccount } from "@/services/spot/sequencer/api";
 import {
   SpotOrderDetailDialog,
   type OrderDetailTarget,
@@ -209,8 +209,8 @@ function OpenOrdersTable({
       const tokenAddress =
         row.side === "buy" ? pair.quoteTokenAddress : pair.baseTokenAddress;
 
-      const balanceRsp = await getSequencerUserBalance({ tokenAddress });
-      if (balanceRsp.userBalanceId == null) {
+      const balanceRsp = await getSequencerAccount({ tokenAddress });
+      if (balanceRsp.accountId == null) {
         toast.error(t("spot.cancelFailed"));
         return;
       }
@@ -224,7 +224,7 @@ function OpenOrdersTable({
       );
 
       await submitCancel({
-        userBalanceId: balanceRsp.userBalanceId,
+        accountId: balanceRsp.accountId,
         orderId,
         tokenAddress,
         salt: saltBi,

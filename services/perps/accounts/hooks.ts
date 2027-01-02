@@ -3,8 +3,8 @@
 import { useApiQuery } from "@/lib/api/hooks";
 import { getPerpsNativeTokenAddress } from "@/lib/config/perps-native-token";
 import {
-  getPerpsUserBalance,
-  listPerpsUserBalances,
+  getPerpsAccount,
+  listPerpsAccounts,
   paginationPerpsAccountLedger,
   paginationPerpsDeposits,
   paginationPerpsWithdrawals,
@@ -14,27 +14,27 @@ import type {
   PerpsAccountLedgerPaginationRsp,
   PerpsDepositsPaginationReq,
   PerpsDepositsPaginationRsp,
-  PerpsUserBalancesRsp,
+  PerpsAccountsRsp,
   PerpsWithdrawalsPaginationReq,
   PerpsWithdrawalsPaginationRsp,
 } from "@/services/perps/accounts/types";
 
-export function perpsUserBalanceQueryKey(tokenAddress?: string) {
+export function perpsAccountQueryKey(tokenAddress?: string) {
   const token = (tokenAddress ?? getPerpsNativeTokenAddress()).toLowerCase();
   return ["perps", "accounts", "balance", token] as const;
 }
 
 /** Single-token perps account balance (native USDC by default). */
-export function usePerpsUserBalance(options?: {
+export function usePerpsAccount(options?: {
   tokenAddress?: string;
   enabled?: boolean;
 }) {
   const { tokenAddress, enabled = true } = options ?? {};
   const token = (tokenAddress ?? getPerpsNativeTokenAddress()).toLowerCase();
 
-  return useApiQuery<PerpsUserBalancesRsp>({
-    queryKey: perpsUserBalanceQueryKey(token),
-    queryFn: () => getPerpsUserBalance({ tokenAddress: token }),
+  return useApiQuery<PerpsAccountsRsp>({
+    queryKey: perpsAccountQueryKey(token),
+    queryFn: () => getPerpsAccount({ tokenAddress: token }),
     enabled: enabled && Boolean(token),
     notifyError: false,
     retry: false,
@@ -42,15 +42,15 @@ export function usePerpsUserBalance(options?: {
   });
 }
 
-export function usePerpsUserBalancesList(options?: {
+export function usePerpsAccountsList(options?: {
   enabled?: boolean;
   notifyError?: boolean;
 }) {
   const { enabled = true, notifyError = false } = options ?? {};
 
-  return useApiQuery<PerpsUserBalancesRsp[]>({
+  return useApiQuery<PerpsAccountsRsp[]>({
     queryKey: ["perps", "accounts", "balances", "list"],
-    queryFn: () => listPerpsUserBalances(),
+    queryFn: () => listPerpsAccounts(),
     enabled,
     notifyError,
     staleTime: 30_000,

@@ -24,7 +24,7 @@ import { getTokenIconSrc } from "@/lib/tokens/icon-path";
 import type { DepositStatus } from "@/services/asset/types";
 import {
   usePerpsDepositsPagination,
-  usePerpsUserBalancesList,
+  usePerpsAccountsList,
 } from "@/services/perps/accounts/hooks";
 import type { PerpsDepositsRsp } from "@/services/perps/accounts/types";
 import { cn } from "@/lib/utils";
@@ -121,7 +121,7 @@ export function ProfilePerpsDepositsTable() {
   const [statusFilter, setStatusFilter] = useState<DepositStatusFilter>("all");
   const pagination = useProfilePagination();
 
-  const { data: balancesList } = usePerpsUserBalancesList({ enabled: isAuthenticated });
+  const { data: balancesList } = usePerpsAccountsList({ enabled: isAuthenticated });
 
   const symbolOptions = useMemo(() => {
     const balances = balancesList ?? [];

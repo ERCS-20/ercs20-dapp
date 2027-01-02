@@ -585,6 +585,7 @@ export const zhCN = {
     settledAmount: "结算金额",
     orderPlaced: "下单成功",
     orderFailed: "下单失败",
+    conditionalOrderLimit: "该交易对条件单已达上限",
     placingOrder: "下单中…",
     exchangeNotConfigured: "未配置 PerpsExchange（NEXT_PUBLIC_PERPS_EXCHANGE_ADDRESS）。",
     orderCancelled: "已撤单",

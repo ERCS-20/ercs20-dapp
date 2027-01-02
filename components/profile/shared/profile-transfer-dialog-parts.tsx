@@ -7,7 +7,7 @@ import { CopyIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { getTokenIconSrc } from "@/lib/tokens/icon-path";
-import type { UserBalanceRsp } from "@/services/asset/types";
+import type { AccountRsp } from "@/services/asset/types";
 import { cn } from "@/lib/utils";
 
 export function ProfileTransferTokenIcon({
@@ -73,7 +73,7 @@ export function ProfileTransferTokenSelect({
   ariaLabel,
 }: {
   id: string;
-  balances: UserBalanceRsp[];
+  balances: AccountRsp[];
   value: string;
   onChange: (tokenAddress: string) => void;
   ariaLabel: string;

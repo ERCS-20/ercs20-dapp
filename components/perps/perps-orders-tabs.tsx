@@ -66,7 +66,7 @@ import { usePlacePerpsOrder } from "@/hooks/use-place-perps-order";
 import { useWallet } from "@/hooks/use-wallet";
 import { useAuth } from "@/providers/auth-provider";
 import { useI18n } from "@/providers/i18n-provider";
-import { getOrderSalt, getPerpsOrdersUserBalance } from "@/services/perps/orders/api";
+import { getOrderSalt, getPerpsOrdersAccount } from "@/services/perps/orders/api";
 import {
   useFundingIndexes,
   useMarketPositionPairs,
@@ -727,8 +727,8 @@ function OpenOrdersTable({
 
     setCancellingOrderId(row.orderId);
     try {
-      const balanceRsp = await getPerpsOrdersUserBalance();
-      if (balanceRsp.userBalanceId == null) {
+      const balanceRsp = await getPerpsOrdersAccount();
+      if (balanceRsp.accountId == null) {
         toast.error(t("perps.cancelFailed"));
         return;
       }
@@ -742,7 +742,7 @@ function OpenOrdersTable({
       );
 
       await submitCancel({
-        userBalanceId: balanceRsp.userBalanceId,
+        accountId: balanceRsp.accountId,
         orderId,
         salt: saltBi,
         signature,

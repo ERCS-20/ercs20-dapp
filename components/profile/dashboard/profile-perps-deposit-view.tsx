@@ -32,7 +32,7 @@ import { formatBalance } from "@/lib/utils/format/balance";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
 import { useI18n } from "@/providers/i18n-provider";
-import { usePerpsUserBalance } from "@/services/perps/accounts/hooks";
+import { usePerpsAccount } from "@/services/perps/accounts/hooks";
 
 const DISCONNECTED = "--";
 const NATIVE_USDC = createNativeUsdcToken();
@@ -75,7 +75,7 @@ export function ProfilePerpsDepositView() {
     isLoading: isPerpsBalanceLoading,
     isFetching: isPerpsBalanceFetching,
     refetch: refetchPerpsBalance,
-  } = usePerpsUserBalance({ enabled: isAuthenticated });
+  } = usePerpsAccount({ enabled: isAuthenticated });
 
   useEffect(() => {
     if (isAuthenticated) {

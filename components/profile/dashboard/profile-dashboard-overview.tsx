@@ -12,11 +12,11 @@ import {
 import { ProfileDashboardSectionHeader } from "@/components/profile/dashboard/profile-dashboard-section-header";
 import { publicEnv } from "@/lib/config/public-env";
 import { ProfileRoutes } from "@/lib/profile/routes";
-import { usePerpsUserBalancesList } from "@/services/perps/accounts/hooks";
-import { useUserBalancesList } from "@/services/spot/accounts/hooks";
+import { usePerpsAccountsList } from "@/services/perps/accounts/hooks";
+import { useAccountsList } from "@/services/spot/accounts/hooks";
 import { useMarketPairsByIds } from "@/services/spot/market/hooks";
 import { useSpotPairsByCodes } from "@/services/spot/orders/hooks";
-import type { UserBalancesRsp } from "@/services/spot/accounts/types";
+import type { AccountsRsp } from "@/services/spot/accounts/types";
 import { useAuth } from "@/providers/auth-provider";
 import { useI18n } from "@/providers/i18n-provider";
 
@@ -84,7 +84,7 @@ function AccountTileBody({
   );
 }
 
-function useSpotAccountBalance(rows: UserBalancesRsp[], enabled: boolean) {
+function useSpotAccountBalance(rows: AccountsRsp[], enabled: boolean) {
   const symbols = useMemo(() => spotBaseSymbols(rows), [rows]);
   const quoteToken = publicEnv.spotDefaultQuoteTokenSymbol.trim() || "USDC";
   const pairReqs = useMemo(
@@ -112,7 +112,7 @@ function useSpotAccountBalance(rows: UserBalancesRsp[], enabled: boolean) {
 function SpotAccountTile() {
   const { t } = useI18n();
   const { authReady, isAuthenticated } = useAuth();
-  const { data, isLoading, isError } = useUserBalancesList({ enabled: isAuthenticated });
+  const { data, isLoading, isError } = useAccountsList({ enabled: isAuthenticated });
   const rows = isError ? [] : (data ?? []);
   const prices = useSpotAccountBalance(rows, isAuthenticated && !isLoading);
   const pending =
@@ -140,7 +140,7 @@ function SpotAccountTile() {
 function PerpsAccountTile() {
   const { t } = useI18n();
   const { authReady, isAuthenticated } = useAuth();
-  const { data, isLoading, isError } = usePerpsUserBalancesList({ enabled: isAuthenticated });
+  const { data, isLoading, isError } = usePerpsAccountsList({ enabled: isAuthenticated });
   const pending = !authReady || (isAuthenticated && isLoading);
   const signedOut = authReady && !isAuthenticated;
   const balance = pickPerpsMarginBalance(isError ? [] : (data ?? []));

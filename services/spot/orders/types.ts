@@ -42,7 +42,7 @@ export type OrderSaltRsp = {
 /** Mirrors `exchange.orbix.spot.orders.dto.PlaceOrderReq`. BigInteger → string in JSON. */
 export type PlaceOrderReq = {
   /** Gateway routing / maker shard key — must match makerToken balance id. */
-  userBalanceId: number;
+  accountId: number;
   pairId: number;
   maker: string;
   makerToken: string;
@@ -58,7 +58,7 @@ export type PlaceOrderReq = {
 /** Mirrors `exchange.orbix.spot.orders.dto.CancelOrderReq`. BigInteger → string in JSON. */
 export type CancelOrderReq = {
   /** Gateway routing / ledger shard key — must match order makerToken balance id. */
-  userBalanceId: number;
+  accountId: number;
   orderId: ApiBigInt;
   tokenAddress: string;
   salt: ApiBigInt;
@@ -68,7 +68,7 @@ export type CancelOrderReq = {
 /** Mirrors `exchange.orbix.spot.orders.dto.WithdrawReq`. BigInteger → string in JSON. */
 export type WithdrawApplyReq = {
   /** Gateway routing / ledger shard key — must match tokenAddress balance id. */
-  userBalanceId: number;
+  accountId: number;
   fromAddress: string;
   tokenAddress: string;
   amount: string;

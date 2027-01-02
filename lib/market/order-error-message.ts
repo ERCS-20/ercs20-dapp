@@ -3,7 +3,7 @@ import { ApiRequestError, getApiErrorMessage } from "@/lib/api/errors";
 type OrderI18nNs = "spot" | "perps";
 
 function errorCodeI18n(ns: OrderI18nNs): Record<string, string> {
-  return {
+  const map: Record<string, string> = {
     INSUFFICIENT_BALANCE: `${ns}.insufficientBalance`,
     INVALID_AMOUNT: `${ns}.invalidAmount`,
     INVALID_PARAM: `${ns}.orderFailed`,
@@ -12,11 +12,15 @@ function errorCodeI18n(ns: OrderI18nNs): Record<string, string> {
     INVALID_EXPIRY: `${ns}.orderFailed`,
     INVALID_TIME_IN_FORCE: `${ns}.orderFailed`,
     PAIR_NOT_FOUND: `${ns}.orderFailed`,
-    USER_BALANCES_ID_NOT_FOUND: `${ns}.orderFailed`,
+    ACCOUNT_ID_NOT_FOUND: `${ns}.orderFailed`,
     AMOUNT_NOT_MATCH: `${ns}.orderFailed`,
     ORDER_DUPLICATE: `${ns}.orderFailed`,
     MIN_TRADE_AMOUNT: `${ns}.orderFailed`,
   };
+  if (ns === "perps") {
+    map.CONDITIONAL_ORDER_LIMIT = "perps.conditionalOrderLimit";
+  }
+  return map;
 }
 
 function looksLikeErrorCode(value: string): boolean {

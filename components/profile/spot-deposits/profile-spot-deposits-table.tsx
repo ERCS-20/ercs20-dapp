@@ -22,7 +22,7 @@ import {
 } from "@/lib/profile/transfer-status";
 import { getTokenIconSrc } from "@/lib/tokens/icon-path";
 import type { DepositStatus } from "@/services/asset/types";
-import { useDepositsPagination, useUserBalancesList } from "@/services/spot/accounts/hooks";
+import { useDepositsPagination, useAccountsList } from "@/services/spot/accounts/hooks";
 import type { DepositsRsp } from "@/services/spot/accounts/types";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
@@ -118,7 +118,7 @@ export function ProfileSpotDepositsTable() {
   const [statusFilter, setStatusFilter] = useState<DepositStatusFilter>("all");
   const pagination = useProfilePagination();
 
-  const { data: balancesList } = useUserBalancesList({ enabled: isAuthenticated });
+  const { data: balancesList } = useAccountsList({ enabled: isAuthenticated });
 
   const symbolOptions = useMemo(() => {
     const balances = balancesList ?? [];

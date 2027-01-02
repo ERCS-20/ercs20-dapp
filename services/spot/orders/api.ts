@@ -93,7 +93,7 @@ export function getOrderSalt(): Promise<OrderSaltRsp> {
 /** POST /orders/orders/place — `userId` from gateway JWT headers. */
 export function placeOrder(req: PlaceOrderReq) {
   return request.post<void>(SpotOrdersApi.ordersPlace, {
-    userBalanceId: req.userBalanceId,
+    accountId: req.accountId,
     pairId: req.pairId,
     maker: req.maker.toLowerCase(),
     makerToken: req.makerToken.toLowerCase(),
@@ -110,7 +110,7 @@ export function placeOrder(req: PlaceOrderReq) {
 /** POST /orders/orders/cancel — `userId` from gateway JWT headers. */
 export function cancelOrder(req: CancelOrderReq) {
   return request.post<void>(SpotOrdersApi.ordersCancel, {
-    userBalanceId: req.userBalanceId,
+    accountId: req.accountId,
     orderId: apiBigIntToString(req.orderId),
     tokenAddress: req.tokenAddress.toLowerCase(),
     salt: apiBigIntToString(req.salt),
@@ -191,7 +191,7 @@ export function applyWithdraw(req: WithdrawApplyReq) {
   }
 
   return request.post<void>(SpotOrdersApi.withdrawalsApply, {
-    userBalanceId: req.userBalanceId,
+    accountId: req.accountId,
     fromAddress: req.fromAddress.toLowerCase(),
     tokenAddress: tokenAddress.toLowerCase(),
     amount: req.amount,

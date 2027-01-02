@@ -601,6 +601,7 @@ export const en = {
     settledAmount: "Settled",
     orderPlaced: "Order placed",
     orderFailed: "Order failed",
+    conditionalOrderLimit: "Conditional order limit reached for this pair",
     placingOrder: "Placing order…",
     exchangeNotConfigured: "PerpsExchange is not configured (NEXT_PUBLIC_PERPS_EXCHANGE_ADDRESS).",
     orderCancelled: "Order cancelled",

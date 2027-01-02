@@ -14,8 +14,8 @@ import {
 } from "@/components/ui/table";
 import { shortTokenAddress } from "@/lib/utils/format/address";
 import { cn } from "@/lib/utils";
-import { useUserBalancesList } from "@/services/spot/accounts/hooks";
-import type { UserBalancesRsp } from "@/services/spot/accounts/types";
+import { useAccountsList } from "@/services/spot/accounts/hooks";
+import type { AccountsRsp } from "@/services/spot/accounts/types";
 import { useAuth } from "@/providers/auth-provider";
 import { useI18n } from "@/providers/i18n-provider";
 
@@ -29,7 +29,7 @@ type SpotAssetRow = {
   frozen: string;
 };
 
-function toSpotAssetRow(row: UserBalancesRsp): SpotAssetRow {
+function toSpotAssetRow(row: AccountsRsp): SpotAssetRow {
   return {
     symbol: row.symbol,
     tokenAddress: row.tokenAddress,
@@ -134,7 +134,7 @@ function SpotListStatus({ message }: { message: string }) {
 export function ProfileDashboardSpotSection() {
   const { t } = useI18n();
   const { authReady, isAuthenticated } = useAuth();
-  const { data, isLoading, isError } = useUserBalancesList({ enabled: isAuthenticated });
+  const { data, isLoading, isError } = useAccountsList({ enabled: isAuthenticated });
   const pending = !authReady || (isAuthenticated && isLoading);
   const rows = (data ?? []).map(toSpotAssetRow);
   const emptyMessage =

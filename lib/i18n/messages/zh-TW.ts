@@ -585,6 +585,7 @@ export const zhTW = {
     settledAmount: "結算金額",
     orderPlaced: "下單成功",
     orderFailed: "下單失敗",
+    conditionalOrderLimit: "該交易對條件單已達上限",
     placingOrder: "下單中…",
     exchangeNotConfigured: "未配置 PerpsExchange（NEXT_PUBLIC_PERPS_EXCHANGE_ADDRESS）。",
     orderCancelled: "已撤單",

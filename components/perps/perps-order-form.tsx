@@ -52,7 +52,7 @@ import { useAuth } from "@/providers/auth-provider";
 import { useI18n } from "@/providers/i18n-provider";
 import {
   useOrderSalt,
-  usePerpsOrdersUserBalance,
+  usePerpsOrdersAccount,
   usePlaceConditionalOrder,
   usePlaceOrder,
 } from "@/services/perps/orders/hooks";
@@ -347,7 +347,7 @@ export function PerpsOrderForm({
     data: usdcBalance,
     isLoading: isBalancesLoading,
     isFetching: isBalancesFetching,
-  } = usePerpsOrdersUserBalance({
+  } = usePerpsOrdersAccount({
     enabled: isAuthenticated,
     notifyError: false,
   });
@@ -490,9 +490,9 @@ export function PerpsOrderForm({
       return;
     }
 
-    const userBalanceId = usdcBalance?.userBalanceId;
+    const accountId = usdcBalance?.accountId;
     // No balance row yet (never deposited) — treat as insufficient, not generic failure.
-    if (userBalanceId == null) {
+    if (accountId == null) {
       toast.error(t("perps.insufficientBalance"));
       return;
     }
@@ -590,7 +590,7 @@ export function PerpsOrderForm({
         });
 
         debugPlaceOrder("submit:fields", {
-          userBalanceId,
+          accountId,
           amount: fields.amount.toString(),
           margin: fields.margin.toString(),
           priceX18: fields.priceX18.toString(),
@@ -624,7 +624,7 @@ export function PerpsOrderForm({
         );
 
         const order = {
-          userBalanceId,
+          accountId,
           pairId: fields.pairId,
           maker: fields.maker,
           amount: fields.amount,

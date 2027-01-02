@@ -29,7 +29,7 @@ import { resolveSpotBalanceTokenAddress } from "@/lib/tokens/spot-balance-token"
 import { useErcs20Pagination } from "@/services/swap/hooks";
 import type { Ercs20Rsp } from "@/services/swap/types";
 import { useApplyWithdraw, useOrderSalt } from "@/services/spot/orders/hooks";
-import { useSequencerUserBalance } from "@/services/spot/sequencer/hooks";
+import { useSequencerAccount } from "@/services/spot/sequencer/hooks";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
 import { useI18n } from "@/providers/i18n-provider";
@@ -88,7 +88,7 @@ export function ProfileSpotWithdrawView() {
     isLoading: isSpotBalanceLoading,
     isFetching: isSpotBalanceFetching,
     refetch: refetchSpotBalance,
-  } = useSequencerUserBalance(spotBalanceTokenAddress, { enabled: isAuthenticated });
+  } = useSequencerAccount(spotBalanceTokenAddress, { enabled: isAuthenticated });
 
   useEffect(() => {
     if (isAuthenticated && spotBalanceTokenAddress) {
@@ -99,7 +99,7 @@ export function ProfileSpotWithdrawView() {
   const spotBalancePending =
     isSpotBalanceLoading || (isSpotBalanceFetching && !spotBalance);
 
-  const userBalanceId = spotBalance?.userBalanceId ?? undefined;
+  const accountId = spotBalance?.accountId ?? undefined;
 
   const tokenDecimals = selectedToken?.decimals ?? 18;
 
@@ -172,7 +172,7 @@ export function ProfileSpotWithdrawView() {
       return;
     }
 
-    if (userBalanceId == null) {
+    if (accountId == null) {
       toast.error(t("profile.withdrawFailed"));
       return;
     }
@@ -204,7 +204,7 @@ export function ProfileSpotWithdrawView() {
       );
 
       await submitWithdraw({
-        userBalanceId,
+        accountId,
         fromAddress: address,
         tokenAddress: selectedToken.contract,
         amount: parsedAmount.toString(),
@@ -239,7 +239,7 @@ export function ProfileSpotWithdrawView() {
     Boolean(address) &&
     Boolean(selectedToken) &&
     Boolean(spotBalance) &&
-    userBalanceId != null &&
+    accountId != null &&
     !spotBalancePending &&
     !busy;
 

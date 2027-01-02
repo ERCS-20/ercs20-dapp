@@ -35,7 +35,7 @@ import {
 import { getTokenIconSrc } from "@/lib/tokens/icon-path";
 import type { WithdrawalStatus } from "@/services/asset/types";
 import { getWithdrawalDetail } from "@/services/spot/accounts/api";
-import { useUserBalancesList, useWithdrawalsPagination } from "@/services/spot/accounts/hooks";
+import { useAccountsList, useWithdrawalsPagination } from "@/services/spot/accounts/hooks";
 import type { WithdrawalsRsp } from "@/services/spot/accounts/types";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
@@ -284,7 +284,7 @@ export function ProfileSpotWithdrawalsTable() {
   const [statusFilter, setStatusFilter] = useState<WithdrawalStatusFilter>("all");
   const pagination = useProfilePagination();
 
-  const { data: balancesList } = useUserBalancesList({ enabled: isAuthenticated });
+  const { data: balancesList } = useAccountsList({ enabled: isAuthenticated });
 
   const symbolOptions = useMemo(() => {
     const balances = balancesList ?? [];

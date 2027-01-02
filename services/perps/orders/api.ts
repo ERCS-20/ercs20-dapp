@@ -7,7 +7,7 @@ import {
 } from "@/lib/storage/local-storage";
 import { allocateCachedSalt } from "@/lib/utils/allocate-cached-salt";
 import { apiBigIntToString, parseApiBigInt } from "@/lib/utils/coerce-bigint";
-import { resolvePerpsUserBalancesId } from "@/services/perps/accounts/api";
+import { resolvePerpsAccountId } from "@/services/perps/accounts/api";
 import { PerpsOrdersApi } from "@/services/perps/orders/paths";
 import type {
   CancelOrderReq,
@@ -27,8 +27,8 @@ import type {
   PairsIdsReq,
   PairsIdsRsp,
   PerpsOrderSaltRsp,
-  PerpsOrdersUserBalanceReq,
-  PerpsOrdersUserBalanceRsp,
+  PerpsOrdersAccountReq,
+  PerpsOrdersAccountRsp,
   PerpsWithdrawApplyReq,
   CancelConditionalOrderReq,
   ConditionalOrdersHistoryPaginationReq,
@@ -111,7 +111,7 @@ export function getOrderSalt(): Promise<PerpsOrderSaltRsp> {
 /** POST /perps/orders/orders/place — `userId` from gateway JWT headers. */
 export function placeOrder(req: PlaceOrderReq) {
   return request.post<void>(PerpsOrdersApi.ordersPlace, {
-    userBalanceId: req.userBalanceId,
+    accountId: req.accountId,
     pairId: req.pairId,
     maker: req.maker.toLowerCase(),
     amount: apiBigIntToString(req.amount),
@@ -129,7 +129,7 @@ export function placeOrder(req: PlaceOrderReq) {
 /** POST /perps/orders/conditional-orders/place — `userId` from gateway JWT headers. */
 export function placeConditionalOrder(req: PlaceConditionalOrderReq) {
   return request.post<void>(PerpsOrdersApi.conditionalOrdersPlace, {
-    userBalanceId: req.userBalanceId,
+    accountId: req.accountId,
     pairId: req.pairId,
     maker: req.maker.toLowerCase(),
     amount: apiBigIntToString(req.amount),
@@ -171,7 +171,7 @@ export function paginationConditionalOrdersHistory(req: ConditionalOrdersHistory
 /** POST /perps/orders/orders/cancel — `userId` from gateway JWT headers. */
 export function cancelOrder(req: CancelOrderReq) {
   return request.post<void>(PerpsOrdersApi.ordersCancel, {
-    userBalanceId: req.userBalanceId,
+    accountId: req.accountId,
     orderId: apiBigIntToString(req.orderId),
     salt: apiBigIntToString(req.salt),
     signature: req.signature,
@@ -265,28 +265,28 @@ export function listFundingSettlements(req: FundingSettlementsListReq) {
 }
 
 /**
- * POST /perps/orders/user-balances/balance — `userId` from gateway JWT headers.
+ * POST /perps/orders/accounts/balance — `userId` from gateway JWT headers.
  * Defaults to configured native USDC ledger token (`0xeee…`).
- * Resolves `userBalancesId` from a cached accounts list (refetch only on miss).
+ * Resolves `accountId` from a cached accounts list (refetch only on miss).
  */
-export async function getPerpsOrdersUserBalance(req?: {
+export async function getPerpsOrdersAccount(req?: {
   tokenAddress?: string;
-  userBalancesId?: number;
+  accountId?: number;
 }) {
   const tokenAddress = (
     req?.tokenAddress?.trim() || getPerpsNativeTokenAddress()
   ).toLowerCase();
-  const userBalancesId =
-    req?.userBalancesId != null && req.userBalancesId > 0
-      ? req.userBalancesId
-      : await resolvePerpsUserBalancesId(tokenAddress);
+  const accountId =
+    req?.accountId != null && req.accountId > 0
+      ? req.accountId
+      : await resolvePerpsAccountId(tokenAddress);
 
-  const body: PerpsOrdersUserBalanceReq = { userBalancesId, tokenAddress };
-  return request.post<PerpsOrdersUserBalanceRsp>(PerpsOrdersApi.userBalance, body);
+  const body: PerpsOrdersAccountReq = { accountId, tokenAddress };
+  return request.post<PerpsOrdersAccountRsp>(PerpsOrdersApi.account, body);
 }
 
-export function getOrdersUserBalance(req: { tokenAddress: string; userBalancesId?: number }) {
-  return getPerpsOrdersUserBalance(req);
+export function getOrdersAccount(req: { tokenAddress: string; accountId?: number }) {
+  return getPerpsOrdersAccount(req);
 }
 
 /** POST /perps/orders/userPairs/pairs — `userId` from gateway JWT headers. */
@@ -322,7 +322,7 @@ export function applyPerpsWithdraw(req: PerpsWithdrawApplyReq) {
   ).toLowerCase();
 
   return request.post<void>(PerpsOrdersApi.withdrawalsApply, {
-    userBalanceId: req.userBalanceId,
+    accountId: req.accountId,
     fromAddress: req.fromAddress.toLowerCase(),
     tokenAddress,
     amount: req.amount,

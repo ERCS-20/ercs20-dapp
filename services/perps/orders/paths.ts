@@ -21,7 +21,7 @@ export const PerpsOrdersApi = {
   positionCashLedgerList: "/perps/orders/position-cash-ledger/list",
   positionMarginEventsList: "/perps/orders/position-margin-events/list",
   fundingSettlementsList: "/perps/orders/funding-settlements/list",
-  userBalance: "/perps/orders/user-balances/balance",
+  account: "/perps/orders/accounts/balance",
   userPairs: "/perps/orders/userPairs/pairs",
   userPairsAdd: "/perps/orders/userPairs/add",
   userPairsDelete: "/perps/orders/userPairs/delete",

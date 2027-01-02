@@ -2,8 +2,8 @@ import { getAuthSession } from "@/lib/auth/session";
 import { request } from "@/lib/api/request";
 import { getPerpsNativeTokenAddress } from "@/lib/config/perps-native-token";
 import {
-  loadPerpsUserBalancesIdStorage,
-  savePerpsUserBalancesIdStorage,
+  loadPerpsAccountIdStorage,
+  savePerpsAccountIdStorage,
 } from "@/lib/storage/local-storage";
 import { PerpsAccountsApi } from "@/services/perps/accounts/paths";
 import type {
@@ -11,8 +11,8 @@ import type {
   PerpsAccountLedgerPaginationRsp,
   PerpsDepositsPaginationReq,
   PerpsDepositsPaginationRsp,
-  PerpsUserBalancesReq,
-  PerpsUserBalancesRsp,
+  PerpsAccountsReq,
+  PerpsAccountsRsp,
   PerpsWithdrawalsDetailReq,
   PerpsWithdrawalsPaginationReq,
   PerpsWithdrawalsPaginationRsp,
@@ -20,21 +20,21 @@ import type {
 } from "@/services/perps/accounts/types";
 
 /**
- * POST /perps/accounts/user-balances/balance — `userId` from gateway JWT headers.
+ * POST /perps/accounts/accounts/balance — `userId` from gateway JWT headers.
  * Omit `tokenAddress` to query the configured native USDC ledger token.
  */
-export function getPerpsUserBalance(req?: Partial<PerpsUserBalancesReq>) {
+export function getPerpsAccount(req?: Partial<PerpsAccountsReq>) {
   const tokenAddress = (
     req?.tokenAddress?.trim() || getPerpsNativeTokenAddress()
   ).toLowerCase();
-  return request.post<PerpsUserBalancesRsp>(PerpsAccountsApi.userBalance, {
+  return request.post<PerpsAccountsRsp>(PerpsAccountsApi.account, {
     tokenAddress,
   });
 }
 
-/** POST /perps/accounts/user-balances/list — `userId` from gateway JWT headers. */
-export function listPerpsUserBalances() {
-  return request.post<PerpsUserBalancesRsp[]>(PerpsAccountsApi.userBalancesList);
+/** POST /perps/accounts/accounts/list — `userId` from gateway JWT headers. */
+export function listPerpsAccounts() {
+  return request.post<PerpsAccountsRsp[]>(PerpsAccountsApi.accountsList);
 }
 
 const UNLOADED = Symbol("unloaded");
@@ -42,12 +42,12 @@ const idByToken = new Map<string, number>();
 let loadedUserId: string | null | typeof UNLOADED = UNLOADED;
 let listInflight: Promise<void> | null = null;
 
-function seedUserBalancesIds(rows: PerpsUserBalancesRsp[]): void {
+function seedAccountIds(rows: PerpsAccountsRsp[]): void {
   const userId = getAuthSession()?.userId ?? null;
   if (loadedUserId !== userId) {
     idByToken.clear();
     loadedUserId = userId;
-    for (const [token, id] of Object.entries(loadPerpsUserBalancesIdStorage(userId))) {
+    for (const [token, id] of Object.entries(loadPerpsAccountIdStorage(userId))) {
       idByToken.set(token, id);
     }
   }
@@ -65,38 +65,38 @@ function seedUserBalancesIds(rows: PerpsUserBalancesRsp[]): void {
     for (const [token, id] of idByToken) {
       payload[token] = id;
     }
-    savePerpsUserBalancesIdStorage(userId, payload);
+    savePerpsAccountIdStorage(userId, payload);
   }
 }
 
-function ensureUserBalancesIdsLoaded(): void {
+function ensureAccountIdsLoaded(): void {
   const userId = getAuthSession()?.userId ?? null;
   if (loadedUserId === userId) return;
   idByToken.clear();
   loadedUserId = userId;
-  for (const [token, id] of Object.entries(loadPerpsUserBalancesIdStorage(userId))) {
+  for (const [token, id] of Object.entries(loadPerpsAccountIdStorage(userId))) {
     idByToken.set(token, id);
   }
 }
 
 /**
- * Resolve ledger `userBalancesId` for a token.
- * Uses localStorage + in-memory map; calls {@link listPerpsUserBalances} only on miss.
+ * Resolve ledger `accountId` for a token.
+ * Uses localStorage + in-memory map; calls {@link listPerpsAccounts} only on miss.
  */
-export async function resolvePerpsUserBalancesId(tokenAddress: string): Promise<number> {
+export async function resolvePerpsAccountId(tokenAddress: string): Promise<number> {
   const token = tokenAddress.trim().toLowerCase();
   if (!token) {
-    throw new Error("Missing token address for user balances id lookup");
+    throw new Error("Missing token address for accountId lookup");
   }
 
-  ensureUserBalancesIdsLoaded();
+  ensureAccountIdsLoaded();
   const cached = idByToken.get(token);
   if (cached != null) return cached;
 
   if (!listInflight) {
-    listInflight = listPerpsUserBalances()
+    listInflight = listPerpsAccounts()
       .then((rows) => {
-        seedUserBalancesIds(rows);
+        seedAccountIds(rows);
       })
       .finally(() => {
         listInflight = null;
@@ -106,7 +106,7 @@ export async function resolvePerpsUserBalancesId(tokenAddress: string): Promise<
 
   const id = idByToken.get(token);
   if (id == null) {
-    throw new Error(`User balance not found for token ${token}`);
+    throw new Error(`Account not found for token ${token}`);
   }
   return id;
 }

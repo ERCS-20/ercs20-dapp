@@ -19,8 +19,8 @@ import { shortTokenAddress } from "@/lib/utils/format/address";
 import { profileTableClass, profileTableSectionClass, profileTableWrapClass } from "@/lib/profile/table-filters";
 import { ProfileRoutes } from "@/lib/profile/routes";
 import { getTokenIconSrc } from "@/lib/tokens/icon-path";
-import { usePerpsUserBalancesList } from "@/services/perps/accounts/hooks";
-import type { PerpsUserBalancesRsp } from "@/services/perps/accounts/types";
+import { usePerpsAccountsList } from "@/services/perps/accounts/hooks";
+import type { PerpsAccountsRsp } from "@/services/perps/accounts/types";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
 import { useI18n } from "@/providers/i18n-provider";
@@ -105,7 +105,7 @@ function BalancesTableHeader() {
   );
 }
 
-function BalanceRow({ row }: { row: PerpsUserBalancesRsp }) {
+function BalanceRow({ row }: { row: PerpsAccountsRsp }) {
   const { t } = useI18n();
 
   return (
@@ -168,7 +168,7 @@ export function ProfilePerpsBalancesTable({
 }) {
   const { t } = useI18n();
   const { isAuthenticated } = useAuth();
-  const { data, isLoading } = usePerpsUserBalancesList({ enabled: isAuthenticated });
+  const { data, isLoading } = usePerpsAccountsList({ enabled: isAuthenticated });
 
   const balances = data ?? [];
   const showRows = isAuthenticated && !isLoading && balances.length > 0;

@@ -29,7 +29,7 @@ import { useI18n } from "@/providers/i18n-provider";
 import {
   useApplyPerpsWithdraw,
   usePerpsOrderSalt,
-  usePerpsOrdersUserBalance,
+  usePerpsOrdersAccount,
 } from "@/services/perps/orders/hooks";
 
 const NATIVE_USDC = createNativeUsdcToken();
@@ -59,7 +59,7 @@ export function ProfilePerpsWithdrawView() {
     isLoading: isBalanceLoading,
     isFetching: isBalanceFetching,
     refetch: refetchOrdersBalance,
-  } = usePerpsOrdersUserBalance({ enabled: isAuthenticated });
+  } = usePerpsOrdersAccount({ enabled: isAuthenticated });
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -68,7 +68,7 @@ export function ProfilePerpsWithdrawView() {
   }, [isAuthenticated, refetchOrdersBalance]);
 
   const balancePending = isBalanceLoading || (isBalanceFetching && !ordersBalance);
-  const userBalanceId = ordersBalance?.userBalanceId ?? undefined;
+  const accountId = ordersBalance?.accountId ?? undefined;
 
   const availableWei = useMemo(() => {
     if (!ordersBalance) return undefined;
@@ -139,7 +139,7 @@ export function ProfilePerpsWithdrawView() {
       return;
     }
 
-    if (userBalanceId == null) {
+    if (accountId == null) {
       toast.error(t("profile.withdrawFailed"));
       return;
     }
@@ -165,7 +165,7 @@ export function ProfilePerpsWithdrawView() {
       );
 
       await submitWithdraw({
-        userBalanceId,
+        accountId,
         fromAddress: address,
         tokenAddress: ledgerTokenAddress,
         amount: parsedAmount.toString(),
@@ -193,7 +193,7 @@ export function ProfilePerpsWithdrawView() {
     isConnected &&
     Boolean(address) &&
     Boolean(ordersBalance) &&
-    userBalanceId != null &&
+    accountId != null &&
     !balancePending &&
     !busy;
 

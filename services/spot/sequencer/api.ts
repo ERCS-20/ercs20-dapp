@@ -1,55 +1,55 @@
 import { request } from "@/lib/api/request";
 import { resolveSpotBalanceTokenAddress } from "@/lib/tokens/spot-balance-token";
-import { findSpotUserBalancesId, resolveSpotUserBalancesId } from "@/services/spot/accounts/api";
+import { findSpotAccountId, resolveSpotAccountId } from "@/services/spot/accounts/api";
 import { SpotSequencerApi } from "@/services/spot/sequencer/paths";
 import type {
-  SequencerUserBalanceReq,
-  SequencerUserBalanceRsp,
-  SequencerUserBalancesPairReq,
-  SequencerUserBalancesPairRsp,
+  SequencerAccountReq,
+  SequencerAccountRsp,
+  SequencerAccountsPairReq,
+  SequencerAccountsPairRsp,
 } from "@/services/spot/sequencer/types";
 
-/** POST /spot/sequencer/user-balances/amount — `userId` from gateway JWT headers. */
-export async function getSequencerUserBalance(req: {
+/** POST /spot/sequencer/accounts/amount — `userId` from gateway JWT headers. */
+export async function getSequencerAccount(req: {
   tokenAddress: string;
-  userBalancesId?: number;
+  accountId?: number;
 }) {
   const tokenAddress = resolveSpotBalanceTokenAddress(req.tokenAddress)?.toLowerCase();
   if (!tokenAddress) {
     return Promise.reject(new Error("Missing token address for balance query"));
   }
-  const userBalancesId =
-    req.userBalancesId != null && req.userBalancesId > 0
-      ? req.userBalancesId
-      : await resolveSpotUserBalancesId(tokenAddress);
+  const accountId =
+    req.accountId != null && req.accountId > 0
+      ? req.accountId
+      : await resolveSpotAccountId(tokenAddress);
 
-  const body: SequencerUserBalanceReq = { userBalancesId, tokenAddress };
-  return request.post<SequencerUserBalanceRsp>(SpotSequencerApi.userBalanceAmount, body);
+  const body: SequencerAccountReq = { accountId, tokenAddress };
+  return request.post<SequencerAccountRsp>(SpotSequencerApi.accountAmount, body);
 }
 
-function explicitUserBalancesId(id: number | undefined): number | null {
+function explicitAccountId(id: number | undefined): number | null {
   return id != null && id > 0 ? id : null;
 }
 
-async function resolveSideUserBalancesId(
+async function resolveSideAccountId(
   tokenAddress: string,
   explicitId: number | undefined
 ): Promise<number | null> {
-  const given = explicitUserBalancesId(explicitId);
+  const given = explicitAccountId(explicitId);
   if (given != null) return given;
-  return findSpotUserBalancesId(tokenAddress);
+  return findSpotAccountId(tokenAddress);
 }
 
-function postSequencerUserBalance(tokenAddress: string, userBalancesId: number) {
-  const body: SequencerUserBalanceReq = { userBalancesId, tokenAddress };
-  return request.post<SequencerUserBalanceRsp>(SpotSequencerApi.userBalanceAmount, body);
+function postSequencerAccount(tokenAddress: string, accountId: number) {
+  const body: SequencerAccountReq = { accountId, tokenAddress };
+  return request.post<SequencerAccountRsp>(SpotSequencerApi.accountAmount, body);
 }
 
-function absentPairBalances(): SequencerUserBalancesPairRsp {
+function absentPairBalances(): SequencerAccountsPairRsp {
   return {
-    baseUserBalanceId: null,
+    baseAccountId: null,
     baseBalance: null,
-    quoteUserBalanceId: null,
+    quoteAccountId: null,
     quoteBalance: null,
   };
 }
@@ -58,22 +58,22 @@ function absentPairBalances(): SequencerUserBalancesPairRsp {
 async function pairBalancesFromSingleSide(
   baseTokenAddress: string,
   quoteTokenAddress: string,
-  baseUserBalancesId: number | null,
-  quoteUserBalancesId: number | null
-): Promise<SequencerUserBalancesPairRsp> {
+  baseAccountId: number | null,
+  quoteAccountId: number | null
+): Promise<SequencerAccountsPairRsp> {
   const [base, quote] = await Promise.all([
-    baseUserBalancesId != null
-      ? postSequencerUserBalance(baseTokenAddress, baseUserBalancesId)
+    baseAccountId != null
+      ? postSequencerAccount(baseTokenAddress, baseAccountId)
       : null,
-    quoteUserBalancesId != null
-      ? postSequencerUserBalance(quoteTokenAddress, quoteUserBalancesId)
+    quoteAccountId != null
+      ? postSequencerAccount(quoteTokenAddress, quoteAccountId)
       : null,
   ]);
 
   return {
-    baseUserBalanceId: base?.userBalanceId ?? null,
+    baseAccountId: base?.accountId ?? null,
     baseBalance: base?.balance ?? null,
-    quoteUserBalanceId: quote?.userBalanceId ?? null,
+    quoteAccountId: quote?.accountId ?? null,
     quoteBalance: quote?.balance ?? null,
   };
 }
@@ -86,37 +86,37 @@ async function pairBalancesFromSingleSide(
 export async function getSequencerPairBalances(req: {
   baseTokenAddress: string;
   quoteTokenAddress: string;
-  baseUserBalancesId?: number;
-  quoteUserBalancesId?: number;
+  baseAccountId?: number;
+  quoteAccountId?: number;
 }) {
   const baseTokenAddress = req.baseTokenAddress.toLowerCase();
   const quoteTokenAddress = req.quoteTokenAddress.toLowerCase();
-  const [baseUserBalancesId, quoteUserBalancesId] = await Promise.all([
-    resolveSideUserBalancesId(baseTokenAddress, req.baseUserBalancesId),
-    resolveSideUserBalancesId(quoteTokenAddress, req.quoteUserBalancesId),
+  const [baseAccountId, quoteAccountId] = await Promise.all([
+    resolveSideAccountId(baseTokenAddress, req.baseAccountId),
+    resolveSideAccountId(quoteTokenAddress, req.quoteAccountId),
   ]);
 
-  if (baseUserBalancesId != null && quoteUserBalancesId != null) {
-    const body: SequencerUserBalancesPairReq = {
-      baseUserBalancesId,
+  if (baseAccountId != null && quoteAccountId != null) {
+    const body: SequencerAccountsPairReq = {
+      baseAccountId,
       baseTokenAddress,
-      quoteUserBalancesId,
+      quoteAccountId,
       quoteTokenAddress,
     };
-    return request.post<SequencerUserBalancesPairRsp>(
-      SpotSequencerApi.userBalancesAmountPair,
+    return request.post<SequencerAccountsPairRsp>(
+      SpotSequencerApi.accountsAmountPair,
       body
     );
   }
 
-  if (baseUserBalancesId == null && quoteUserBalancesId == null) {
+  if (baseAccountId == null && quoteAccountId == null) {
     return absentPairBalances();
   }
 
   return pairBalancesFromSingleSide(
     baseTokenAddress,
     quoteTokenAddress,
-    baseUserBalancesId,
-    quoteUserBalancesId
+    baseAccountId,
+    quoteAccountId
   );
 }

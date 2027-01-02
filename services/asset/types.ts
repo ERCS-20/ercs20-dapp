@@ -1,7 +1,7 @@
-/** Mirrors `user_balances` row (fields exposed to UI). */
-export type UserBalanceStatus = "Active" | "Frozen" | "Disabled";
+/** Mirrors `accounts` row (fields exposed to UI). */
+export type AccountStatus = "Active" | "Frozen" | "Disabled";
 
-export type UserBalanceRsp = {
+export type AccountRsp = {
   tokenAddress: string;
   symbol: string;
   name: string;
@@ -9,7 +9,7 @@ export type UserBalanceRsp = {
   availableBalance: string;
   /** decimal(63,0) as string */
   frozenBalance: string;
-  status: UserBalanceStatus;
+  status: AccountStatus;
   /** Unix epoch milliseconds */
   createdAt: number;
   /** Unix epoch milliseconds */

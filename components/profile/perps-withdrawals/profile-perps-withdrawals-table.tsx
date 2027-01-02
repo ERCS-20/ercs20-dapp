@@ -39,7 +39,7 @@ import { getTokenIconSrc } from "@/lib/tokens/icon-path";
 import type { WithdrawalStatus } from "@/services/asset/types";
 import { getPerpsWithdrawalDetail } from "@/services/perps/accounts/api";
 import {
-  usePerpsUserBalancesList,
+  usePerpsAccountsList,
   usePerpsWithdrawalsPagination,
 } from "@/services/perps/accounts/hooks";
 import type { PerpsWithdrawalsRsp } from "@/services/perps/accounts/types";
@@ -288,7 +288,7 @@ export function ProfilePerpsWithdrawalsTable() {
   const [statusFilter, setStatusFilter] = useState<WithdrawalStatusFilter>("all");
   const pagination = useProfilePagination();
 
-  const { data: balancesList } = usePerpsUserBalancesList({ enabled: isAuthenticated });
+  const { data: balancesList } = usePerpsAccountsList({ enabled: isAuthenticated });
 
   const symbolOptions = useMemo(() => {
     const balances = balancesList ?? [];

@@ -42,7 +42,7 @@ import { getTokenIconSrc } from "@/lib/tokens/icon-path";
 import { formatBalance, formatGroupedDecimal } from "@/lib/utils/format/balance";
 import { useErcs20Pagination } from "@/services/swap/hooks";
 import type { Ercs20Rsp } from "@/services/swap/types";
-import { useUserBalance } from "@/services/spot/accounts/hooks";
+import { useAccount } from "@/services/spot/accounts/hooks";
 import { resolveSpotBalanceTokenAddress } from "@/lib/tokens/spot-balance-token";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
@@ -139,7 +139,7 @@ export function ProfileSpotDepositView() {
     isLoading: isSpotBalanceLoading,
     isFetching: isSpotBalanceFetching,
     refetch: refetchSpotBalance,
-  } = useUserBalance(spotBalanceTokenAddress);
+  } = useAccount(spotBalanceTokenAddress);
 
   useEffect(() => {
     if (isAuthenticated && spotBalanceTokenAddress) {

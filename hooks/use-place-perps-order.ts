@@ -24,7 +24,7 @@ import { parseApiBigInt } from "@/lib/utils/coerce-bigint";
 import { formatBalance } from "@/lib/utils/format/balance";
 import { useAuth } from "@/providers/auth-provider";
 import { useI18n } from "@/providers/i18n-provider";
-import { getPerpsOrdersUserBalance } from "@/services/perps/orders/api";
+import { getPerpsOrdersAccount } from "@/services/perps/orders/api";
 import {
   useOrderSalt,
   usePlaceConditionalOrder,
@@ -236,7 +236,7 @@ async function signAndSubmit(
   );
   if (typeof signature !== "string") throw new Error("INVALID_SIGNATURE");
   await ctx.submitPlaceOrder({
-    userBalanceId: fields.userBalanceId,
+    accountId: fields.accountId,
     pairId: fields.pairId,
     maker: fields.maker,
     amount: fields.amount,
@@ -293,7 +293,7 @@ async function signAndSubmitTpSl(
   );
   if (typeof signature !== "string") throw new Error("INVALID_SIGNATURE");
   await ctx.submitConditionalOrder({
-    userBalanceId: fields.userBalanceId,
+    accountId: fields.accountId,
     pairId: fields.pairId,
     maker: fields.maker,
     amount: fields.amount,
@@ -334,11 +334,11 @@ async function buildSignedFields(
     leverage: ctx.leverage,
     margin: input.reduceOnly === 1 ? BigInt(0) : undefined,
   });
-  const balance = await getPerpsOrdersUserBalance();
+  const balance = await getPerpsOrdersAccount();
   const available = parseApiBigInt(balance.balance);
-  const userBalanceId = balance.userBalanceId;
-  if (userBalanceId == null || available == null || available < fields.margin) {
+  const accountId = balance.accountId;
+  if (accountId == null || available == null || available < fields.margin) {
     throw new Error("INSUFFICIENT_BALANCE");
   }
-  return { ...fields, userBalanceId };
+  return { ...fields, accountId };
 }

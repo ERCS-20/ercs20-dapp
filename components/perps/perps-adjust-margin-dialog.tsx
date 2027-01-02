@@ -42,7 +42,7 @@ import { cn } from "@/lib/utils";
 import { getWalletErrorMessage } from "@/lib/web3/contract-errors";
 import { useAuth } from "@/providers/auth-provider";
 import { useI18n } from "@/providers/i18n-provider";
-import { usePerpsOrdersUserBalance } from "@/services/perps/orders/hooks";
+import { usePerpsOrdersAccount } from "@/services/perps/orders/hooks";
 
 const DECIMALS = 18;
 
@@ -103,13 +103,13 @@ export function PerpsAdjustMarginDialog({
   const [txHash, setTxHash] = useState<`0x${string}` | undefined>();
   const handledHashRef = useRef<`0x${string}` | null>(null);
 
-  const { data: userBalance } = usePerpsOrdersUserBalance({
+  const { data: account } = usePerpsOrdersAccount({
     enabled: open && isAuthenticated,
   });
 
   const availableAdd = useMemo(() => {
-    return parseApiBigInt(userBalance?.balance) ?? BigInt(0);
-  }, [userBalance?.balance]);
+    return parseApiBigInt(account?.balance) ?? BigInt(0);
+  }, [account?.balance]);
 
   const availableWithdraw = useMemo(() => {
     const m = target?.balanceMargin ?? BigInt(0);
@@ -158,7 +158,7 @@ export function PerpsAdjustMarginDialog({
     setTxHash(undefined);
     resetWrite();
     void queryClient.invalidateQueries({ queryKey: ["perps", "orders", "positions"] });
-    void queryClient.invalidateQueries({ queryKey: ["perps", "orders", "user-balance"] });
+    void queryClient.invalidateQueries({ queryKey: ["perps", "orders", "account"] });
     void queryClient.invalidateQueries({ queryKey: ["perps", "accounts"] });
     onOpenChange(false);
   }, [isSuccess, txHash, mode, t, resetWrite, queryClient, onOpenChange]);

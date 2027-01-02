@@ -192,12 +192,12 @@ export function SpotOrderForm({
       return;
     }
 
-    const userBalanceId =
+    const accountId =
       side === "buy"
-        ? pairBalances?.quoteUserBalanceId
-        : pairBalances?.baseUserBalanceId;
+        ? pairBalances?.quoteAccountId
+        : pairBalances?.baseAccountId;
     // No balance row yet (never deposited) — treat as insufficient, not generic failure.
-    if (userBalanceId == null) {
+    if (accountId == null) {
       toast.error(t("spot.insufficientBalance"));
       return;
     }
@@ -281,7 +281,7 @@ export function SpotOrderForm({
         });
 
         debugPlaceOrder("submit:fields", {
-          userBalanceId,
+          accountId,
           makerAmount: fields.makerAmount.toString(),
           takerAmount: fields.takerAmount.toString(),
           makerToken: fields.makerToken,
@@ -316,7 +316,7 @@ export function SpotOrderForm({
         );
 
         await submitPlaceOrder({
-          userBalanceId,
+          accountId,
           pairId: fields.pairId,
           maker: fields.maker,
           makerToken: fields.makerToken,

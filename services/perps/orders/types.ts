@@ -50,7 +50,7 @@ export type PairsIdsRsp = {
 
 /** Mirrors `exchange.orbix.perps.orders.dto.PlaceOrderReq`. */
 export type PlaceOrderReq = {
-  userBalanceId: number;
+  accountId: number;
   pairId: number;
   maker: string;
   /** Base size (18 decimals). */
@@ -73,7 +73,7 @@ export type PlaceOrderReq = {
 
 /** Mirrors `exchange.orbix.perps.orders.dto.PlaceConditionalOrderReq`. */
 export type PlaceConditionalOrderReq = {
-  userBalanceId: number;
+  accountId: number;
   pairId: number;
   maker: string;
   amount: ApiBigInt;
@@ -155,31 +155,31 @@ export type ConditionalOrdersHistoryPaginationRsp =
 
 /** Mirrors `exchange.orbix.perps.orders.dto.CancelOrderReq`. */
 export type CancelOrderReq = {
-  userBalanceId: number;
+  accountId: number;
   orderId: ApiBigInt;
   salt: ApiBigInt;
   signature: string;
 };
 
-/** Mirrors `exchange.orbix.perps.orders.dto.UserBalancesReq`. */
-export type PerpsOrdersUserBalanceReq = {
-  userBalancesId: number;
+/** Mirrors `exchange.orbix.perps.orders.dto.AccountsReq`. */
+export type PerpsOrdersAccountReq = {
+  accountId: number;
   tokenAddress: string;
 };
 
-export type OrdersUserBalanceReq = PerpsOrdersUserBalanceReq;
+export type OrdersAccountReq = PerpsOrdersAccountReq;
 
-/** Mirrors `exchange.orbix.perps.orders.dto.UserBalancesRsp`. */
-export type PerpsOrdersUserBalanceRsp = {
-  userBalanceId: number | null;
+/** Mirrors `exchange.orbix.perps.orders.dto.AccountsRsp`. */
+export type PerpsOrdersAccountRsp = {
+  accountId: number | null;
   balance: ApiBigInt;
 };
 
-export type OrdersUserBalanceRsp = PerpsOrdersUserBalanceRsp;
+export type OrdersAccountRsp = PerpsOrdersAccountRsp;
 
 /** Mirrors `exchange.orbix.perps.orders.dto.WithdrawReq`. */
 export type PerpsWithdrawApplyReq = {
-  userBalanceId: number;
+  accountId: number;
   fromAddress: string;
   tokenAddress: string;
   amount: string;

@@ -3,14 +3,14 @@
 import { ProfilePerpsAccountLedgerTable } from "@/components/profile/perps-accounts/profile-perps-account-ledger-table";
 import { ProfileAccountInfoCard } from "@/components/profile/spot-accounts/profile-account-info-card";
 import { profileTableSectionClass } from "@/lib/profile/table-filters";
-import { usePerpsUserBalance } from "@/services/perps/accounts/hooks";
+import { usePerpsAccount } from "@/services/perps/accounts/hooks";
 import { useAuth } from "@/providers/auth-provider";
 import { useI18n } from "@/providers/i18n-provider";
 
 export function ProfilePerpsAccountDetailView({ tokenAddress }: { tokenAddress: string }) {
   const { t } = useI18n();
   const { isAuthenticated } = useAuth();
-  const { data: account, isLoading, isError } = usePerpsUserBalance({
+  const { data: account, isLoading, isError } = usePerpsAccount({
     tokenAddress,
     enabled: isAuthenticated,
   });

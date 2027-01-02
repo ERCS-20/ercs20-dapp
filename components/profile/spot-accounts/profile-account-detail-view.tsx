@@ -3,14 +3,14 @@
 import { ProfileAccountInfoCard } from "@/components/profile/spot-accounts/profile-account-info-card";
 import { ProfileAccountLedgerTable } from "@/components/profile/spot-accounts/profile-account-ledger-table";
 import { profileTableSectionClass } from "@/lib/profile/table-filters";
-import { useUserBalance } from "@/services/spot/accounts/hooks";
+import { useAccount } from "@/services/spot/accounts/hooks";
 import { useAuth } from "@/providers/auth-provider";
 import { useI18n } from "@/providers/i18n-provider";
 
 export function ProfileAccountDetailView({ tokenAddress }: { tokenAddress: string }) {
   const { t } = useI18n();
   const { isAuthenticated } = useAuth();
-  const { data: account, isLoading, isError } = useUserBalance(tokenAddress, {
+  const { data: account, isLoading, isError } = useAccount(tokenAddress, {
     enabled: isAuthenticated,
   });
 

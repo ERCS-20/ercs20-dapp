@@ -20,8 +20,8 @@ const Keys = {
 const KeyPrefixes = {
   spotOrderSalt: "orbix.order-salt.v1",
   perpsOrderSalt: "orbix.perps-order-salt.v1",
-  spotUserBalancesId: "orbix.spot.user-balances-id.v1",
-  perpsUserBalancesId: "orbix.perps.user-balances-id.v1",
+  spotAccountId: "orbix.spot.account-id.v1",
+  perpsAccountId: "orbix.perps.account-id.v1",
 } as const;
 
 /** Human-readable inventory of every localStorage entry this app owns. */
@@ -62,13 +62,13 @@ export const LocalStorageCatalog: ReadonlyArray<{
     scopedByUser: true,
   },
   {
-    key: `${KeyPrefixes.spotUserBalancesId}:{userId}`,
-    description: "Spot ledger userBalancesId by tokenAddress",
+    key: `${KeyPrefixes.spotAccountId}:{userId}`,
+    description: "Spot ledger accountId by tokenAddress",
     scopedByUser: true,
   },
   {
-    key: `${KeyPrefixes.perpsUserBalancesId}:{userId}`,
-    description: "Perps ledger userBalancesId by tokenAddress",
+    key: `${KeyPrefixes.perpsAccountId}:{userId}`,
+    description: "Perps ledger accountId by tokenAddress",
     scopedByUser: true,
   },
 ] as const;
@@ -237,9 +237,9 @@ export function savePerpsOrderSaltStorage(
   setItem(userKey(KeyPrefixes.perpsOrderSalt, userId), salt);
 }
 
-// —— Spot userBalancesId map ——
+// —— Spot accountId map ——
 
-function parseUserBalancesIdMap(parsed: unknown): Record<string, number> {
+function parseAccountIdMap(parsed: unknown): Record<string, number> {
   if (parsed == null || typeof parsed !== "object" || Array.isArray(parsed)) {
     return {};
   }
@@ -252,30 +252,30 @@ function parseUserBalancesIdMap(parsed: unknown): Record<string, number> {
   return out;
 }
 
-export function loadSpotUserBalancesIdStorage(
+export function loadSpotAccountIdStorage(
   userId: string | null | undefined
 ): Record<string, number> {
-  return parseUserBalancesIdMap(getJson<unknown>(userKey(KeyPrefixes.spotUserBalancesId, userId)));
+  return parseAccountIdMap(getJson<unknown>(userKey(KeyPrefixes.spotAccountId, userId)));
 }
 
-export function saveSpotUserBalancesIdStorage(
+export function saveSpotAccountIdStorage(
   userId: string | null | undefined,
   map: Record<string, number>
 ): void {
-  setJson(userKey(KeyPrefixes.spotUserBalancesId, userId), map);
+  setJson(userKey(KeyPrefixes.spotAccountId, userId), map);
 }
 
-// —— Perps userBalancesId map ——
+// —— Perps accountId map ——
 
-export function loadPerpsUserBalancesIdStorage(
+export function loadPerpsAccountIdStorage(
   userId: string | null | undefined
 ): Record<string, number> {
-  return parseUserBalancesIdMap(getJson<unknown>(userKey(KeyPrefixes.perpsUserBalancesId, userId)));
+  return parseAccountIdMap(getJson<unknown>(userKey(KeyPrefixes.perpsAccountId, userId)));
 }
 
-export function savePerpsUserBalancesIdStorage(
+export function savePerpsAccountIdStorage(
   userId: string | null | undefined,
   map: Record<string, number>
 ): void {
-  setJson(userKey(KeyPrefixes.perpsUserBalancesId, userId), map);
+  setJson(userKey(KeyPrefixes.perpsAccountId, userId), map);
 }

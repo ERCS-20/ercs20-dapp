@@ -212,7 +212,7 @@ export function usePlaceOrder() {
       // the refetch can return a stale list (the just-placed order is not yet
       // visible to the list query) and overwrite the WS-added order, making it
       // flash and then disappear. Balances still need a refresh.
-      void queryClient.invalidateQueries({ queryKey: ["spot", "sequencer", "user-balances-pair"] });
+      void queryClient.invalidateQueries({ queryKey: ["spot", "sequencer", "accounts-pair"] });
     },
   });
 }
@@ -287,8 +287,8 @@ export function useCancelOrder() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["spot", "orders", "open"] });
       void queryClient.invalidateQueries({ queryKey: ["spot", "orders", "history"] });
-      void queryClient.invalidateQueries({ queryKey: ["spot", "sequencer", "user-balances-pair"] });
-      void queryClient.invalidateQueries({ queryKey: ["spot", "sequencer", "user-balance"] });
+      void queryClient.invalidateQueries({ queryKey: ["spot", "sequencer", "accounts-pair"] });
+      void queryClient.invalidateQueries({ queryKey: ["spot", "sequencer", "account"] });
     },
   });
 }
